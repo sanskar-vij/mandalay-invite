@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yash &amp; Sneha — Mandalay Wedding</title>
+  <link rel="icon" href="data:," />
+  <link rel="preload" as="image" type="image/webp" href="./assets_clean/page-1-bg.webp" />
+  <link rel="preload" as="image" type="image/webp" href="./assets_clean/monogram.webp" />
+  <link rel="preload" as="image" type="image/webp" href="./assets_clean/paper-bg.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Lato:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <main class="invite-scroll" aria-label="Yash and Sneha Mandalay Wedding Celebration">
+
+    <!-- ==================== PANEL 1: MONOGRAM & MANDALAY COVER ==================== -->
+    <section class="invite-panel panel-1" aria-label="Wedding Cover and Monogram">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-1-bg.webp" fetchpriority="high" decoding="sync"
+        alt="Mandalay River and Lotus Pond Cover Background" />
+
+      <!-- Center top wedding monogram with shine effect, couple name, river boat & animated standing peacock -->
+      <div class="p1-monogram-wrap" id="p1-monogram-wrap" title="Yash &amp; Sneha">
+        <img class="p1-monogram" src="./assets_clean/monogram.webp" fetchpriority="high" decoding="sync"
+          alt="Yash and Sneha Wedding Monogram" />
+        <span class="p1-monogram-shine" aria-hidden="true"></span>
+      </div>
+      <h1 class="p1-couple-name">YASH &amp; SNEHA</h1>
+      <img class="p1-boat" src="./assets_clean/wooden-boat.webp" decoding="async"
+        alt="Traditional wooden boat on Mandalay river" />
+      <video class="chroma-source-video" src="./assets_clean/peacock-peck.webm" autoplay loop muted playsinline
+        preload="auto" data-chroma-canvas="p1-peacock-canvas" data-chroma-mode="blue" aria-hidden="true"></video>
+      <canvas class="p1-peacock-canvas" id="p1-peacock-canvas"
+        aria-label="Animated peacock perched by the lotus pond"></canvas>
+    </section>
+
+    <!-- ==================== PANEL 2: SANGEET NIGHT (VIDEO BACKGROUND) ==================== -->
+    <section class="invite-panel panel-2" aria-label="Sangeet Night Celebration">
+      <div class="panel-paper"></div>
+
+      <div class="panel-scene-clip">
+        <video class="p2-bg-video" src="./assets_clean/page-2-bg.webm" autoplay loop muted playsinline
+          preload="metadata" aria-label="Sangeet Night animated background"></video>
+        <video class="chroma-source-video p2-couple-video" src="./assets_clean/couple-v2.webm" autoplay loop muted
+          playsinline preload="metadata" data-chroma-canvas="p2-couple-canvas" data-chroma-mode="green"
+          aria-hidden="true"></video>
+        <canvas class="p2-couple-canvas" id="p2-couple-canvas" aria-label="Dancing couple on Sangeet terrace"></canvas>
+        <div class="p2-glow-overlay" id="p2-glow-overlay" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel-frame" aria-hidden="true"></div>
+
+      <button type="button" class="p2-inst-hotspot p2-sitar-hotspot" id="p2-sitar-btn"
+        aria-label="Tap sitar to play string note"></button>
+      <button type="button" class="p2-inst-hotspot p2-tabla-hotspot" id="p2-tabla-btn"
+        aria-label="Tap tabla drums to play beat"></button>
+    </section>
+
+    <!-- ==================== PANEL 3: HALDI COURTYARD ==================== -->
+    <section class="invite-panel panel-3" aria-label="Haldi Ceremony Courtyard">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async"
+        alt="Haldi Ceremony Courtyard" />
+
+      <div class="p3-scene-clip">
+        <canvas class="p3-smoke-canvas" id="p3-smoke-canvas" aria-hidden="true"></canvas>
+        <img class="p3-tree" src="./assets_clean/marigold-tree.webp" loading="lazy" decoding="async"
+          alt="Flowering marigold tree adorning the Haldi courtyard" />
+        <div class="p3-umbrella-wrap">
+          <span class="p3-umbrella-pole" aria-hidden="true"></span>
+          <img class="p3-umbrella" src="./assets_clean/umbrella.webp" loading="lazy" decoding="async"
+            alt="Embroidered floral Haldi parasol umbrella" />
+        </div>
+        <img class="p3-fg-fences" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async" alt=""
+          aria-hidden="true" />
+        <img class="p3-chair-right" src="./assets_clean/bench-right.webp" loading="lazy" decoding="async"
+          alt="Carved sandstone Haldi chair with yellow cushions" />
+        <img class="p3-fg-bowl" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async" alt=""
+          aria-hidden="true" />
+      </div>
+
+      <button type="button" class="p3-bowl-hotspot p3-bowl-main" id="p3-bowl-main"
+        aria-label="Tap brass Haldi bowl to release yellow Haldi smoke"></button>
+      <button type="button" class="p3-bowl-hotspot p3-bowl-small" id="p3-bowl-small"
+        aria-label="Tap small Haldi bowl to release yellow Haldi smoke"></button>
+    </section>
+
+    <!-- ==================== PANEL 4: WEDDING MANDAP ==================== -->
+    <section class="invite-panel panel-4" aria-label="Wedding Ceremony Mandap">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-4-bg.webp" loading="lazy" decoding="async"
+        alt="Wedding Ceremony Mandap" />
+      <img class="p4-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
+        alt="Traditional wooden boat sailing on Mandalay river" />
+      <canvas class="p4-flower-canvas" id="p4-flower-canvas" aria-hidden="true"></canvas>
+    </section>
+
+    <!-- ==================== PANEL 5: WEDDING GAMES ==================== -->
+    <section class="invite-panel panel-5" aria-label="Wedding Games">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-5-bg.webp" loading="lazy" decoding="async"
+        alt="Lotus pond wedding games background" />
+
+      <!-- Header -->
+      <header class="panel-header p5-header">
+        <p class="couple-eyebrow">YASH &amp; SNEHA</p>
+        <img class="lotus-divider-img" src="./assets_clean/lotus-divider.webp" loading="lazy" decoding="async" alt="" />
+        <h2 class="section-title">Wedding Games</h2>
+        <p class="section-subtitle">A little play, a lot of love.</p>
+      </header>
+
+      <!-- Swipeable Wedding Games Carousel -->
+      <div class="games-carousel-viewport" id="games-carousel" tabindex="0" aria-label="Swipe between wedding games">
+        <div class="games-carousel-track" id="games-track">
+          <!-- Game Card 1: Puzzles -->
+          <article class="game-card-box">
+            <div class="game-card-content">
+              <div class="game-thumb-wrap game-thumb-puzzle-wrap">
+                <img class="game-thumb-img" src="./assets_clean/puzzle-thumb.webp" loading="lazy" decoding="async"
+                  alt="Mandalay jigsaw puzzle preview" />
+              </div>
+              <div class="game-info">
+                <h3 class="game-title">Puzzles</h3>
+                <p class="game-desc">Piece by piece,<br />make a memory.</p>
+                <button type="button" class="maroon-action-btn" id="open-puzzle-btn">
+                  <span>Play puzzle</span><span class="btn-chevron" aria-hidden="true">&gt;</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Game Card 2: Tic Tac Toe -->
+          <article class="game-card-box">
+            <div class="game-card-content">
+              <div class="game-thumb-wrap">
+                <img class="game-thumb-img game-thumb-ttt" src="./assets_clean/tictactoe-thumb.webp" loading="lazy"
+                  decoding="async" alt="Wedding Tic Tac Toe board preview" />
+              </div>
+              <div class="game-info">
+                <h3 class="game-title">Tic Tac Toe</h3>
+                <p class="game-desc">A classic game<br />with a wedding twist.</p>
+                <button type="button" class="maroon-action-btn" id="open-ttt-btn">
+                  <span>Play now</span><span class="btn-chevron" aria-hidden="true">&gt;</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Games Swipe Controls -->
+      <div class="games-pagination" aria-label="Switch games">
+        <span class="pagination-line" aria-hidden="true"></span>
+        <button type="button" class="page-arrow" id="games-prev" aria-label="Previous game">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M10.5 3.5 6 8l4.5 4.5" />
+          </svg>
+        </button>
+        <div class="page-dots" id="games-dots">
+          <button type="button" class="page-dot is-active" data-game-index="0" aria-label="Puzzles"></button>
+          <button type="button" class="page-dot" data-game-index="1" aria-label="Tic Tac Toe"></button>
+        </div>
+        <button type="button" class="page-arrow" id="games-next" aria-label="Next game">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M5.5 3.5 10 8l-4.5 4.5" />
+          </svg>
+        </button>
+        <span class="pagination-line" aria-hidden="true"></span>
+      </div>
+
+      <p class="p5-footer-note">Let the celebrations begin!</p>
+      <video class="chroma-source-video" src="./assets_clean/peacock-peck.webm" autoplay loop muted playsinline
+        preload="none" data-chroma-canvas="p5-peacock-canvas" data-chroma-mode="blue" aria-hidden="true"></video>
+      <canvas class="p5-peacock-canvas" id="p5-peacock-canvas"
+        aria-label="Peacock pecking by the lotus riverside boulder"></canvas>
+    </section>
+
+    <!-- ==================== PANEL 6: PHOTO GALLERY ==================== -->
+    <section class="invite-panel panel-6" aria-label="Photo Gallery">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-6-bg.webp" loading="lazy" decoding="async"
+        alt="Mandalay River photo gallery background" />
+
+      <!-- Header -->
+      <header class="panel-header p6-header">
+        <p class="couple-eyebrow">YASH &amp; SNEHA</p>
+        <p class="p6-sub-eyebrow">Our Favourite Moments</p>
+        <img class="lotus-divider-img" src="./assets_clean/lotus-divider.webp" loading="lazy" decoding="async" alt="" />
+        <h2 class="section-title">Photo Gallery</h2>
+        <p class="section-subtitle">A collection of memories from our journey together.</p>
+      </header>
+
+      <!-- 3x3 Framed Photo Grid (9 Photos) -->
+      <div class="gallery-grid" id="gallery-grid"></div>
+
+      <img class="p6-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
+        alt="Traditional wooden boat sailing on Mandalay river" />
+    </section>
+
+    <!-- ==================== PANEL 7: THE COUNTDOWN ==================== -->
+    <section class="invite-panel panel-7" aria-label="The Wedding Countdown">
+      <div class="panel-paper"></div>
+
+      <img class="panel-full-bg" src="./assets_clean/page-7-bg.webp" loading="lazy" decoding="async"
+        alt="Mandalay Hills countdown background" />
+
+      <!-- Header -->
+      <header class="panel-header p7-header">
+        <h2 class="section-title">The Countdown</h2>
+        <p class="section-subtitle">Counting the moments until forever.</p>
+      </header>
+
+      <!-- 4 Countdown Cards -->
+      <div class="countdown-row" id="countdown-row" title="Live wedding countdown">
+        <div class="countdown-card">
+          <img class="countdown-card-bg" src="./assets_clean/countdown-card.webp" loading="lazy" decoding="async"
+            alt="" />
+          <span class="countdown-num" id="cd-days">11</span>
+          <span class="countdown-label">DAYS</span>
+        </div>
+        <div class="countdown-card">
+          <img class="countdown-card-bg" src="./assets_clean/countdown-card.webp" loading="lazy" decoding="async"
+            alt="" />
+          <span class="countdown-num" id="cd-hours">11</span>
+          <span class="countdown-label">HOURS</span>
+        </div>
+        <div class="countdown-card">
+          <img class="countdown-card-bg" src="./assets_clean/countdown-card.webp" loading="lazy" decoding="async"
+            alt="" />
+          <span class="countdown-num" id="cd-minutes">00</span>
+          <span class="countdown-label">MINUTES</span>
+        </div>
+        <div class="countdown-card">
+          <img class="countdown-card-bg" src="./assets_clean/countdown-card.webp" loading="lazy" decoding="async"
+            alt="" />
+          <span class="countdown-num" id="cd-seconds">00</span>
+          <span class="countdown-label">SECONDS</span>
+        </div>
+      </div>
+
+      <img class="p7-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
+        alt="Traditional wooden boat sailing on Mandalay river" />
+    </section>
+
+  </main>
+
+  <canvas class="petal-stage" id="petal-stage" aria-hidden="true"></canvas>
+  <div class="toast-pill" id="toast-pill" role="status" aria-live="polite" hidden></div>
+
+  <!-- ==================== MODAL: MANDALAY JIGSAW PUZZLE ==================== -->
+  <div class="modal-backdrop" id="puzzle-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="puzzle-modal-title">
+      <button type="button" class="modal-close" data-close-modal="puzzle-modal"
+        aria-label="Close puzzle">&times;</button>
+      <p class="couple-eyebrow modal-eyebrow">YASH &amp; SNEHA</p>
+      <img class="lotus-divider-img modal-divider" src="./assets_clean/lotus-divider.webp" loading="lazy"
+        decoding="async" alt="" />
+      <h3 class="modal-title" id="puzzle-modal-title">Mandalay Memory Puzzle</h3>
+      <p class="modal-subtitle">Tap any two tiles to swap them and restore the Mandalay scene.</p>
+
+      <div class="puzzle-status-bar">
+        <span>Moves: <strong id="puzzle-moves">0</strong></span>
+        <span id="puzzle-msg">Select a tile to begin</span>
+      </div>
+
+      <div class="puzzle-board" id="puzzle-board" aria-label="3 by 3 Mandalay puzzle"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="maroon-action-btn modal-btn" id="puzzle-shuffle-btn">Shuffle Tiles</button>
+        <button type="button" class="outline-gold-btn" id="puzzle-solve-btn">Preview Scene</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WEDDING TIC TAC TOE ==================== -->
+  <div class="modal-backdrop" id="ttt-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ttt-modal-title">
+      <button type="button" class="modal-close" data-close-modal="ttt-modal"
+        aria-label="Close Tic Tac Toe">&times;</button>
+      <p class="couple-eyebrow modal-eyebrow">YASH &amp; SNEHA</p>
+      <img class="lotus-divider-img modal-divider" src="./assets_clean/lotus-divider.webp" loading="lazy"
+        decoding="async" alt="" />
+      <h3 class="modal-title" id="ttt-modal-title">Tic Tac Toe</h3>
+      <p class="modal-subtitle">A classic game with a wedding twist.</p>
+
+      <div class="ttt-mode-switch" role="group" aria-label="Game mode">
+        <button type="button" class="ttt-mode-btn is-active" data-ttt-mode="ai">Play vs Bot</button>
+        <button type="button" class="ttt-mode-btn" data-ttt-mode="pvp">2 Players</button>
+      </div>
+
+      <div class="puzzle-status-bar">
+        <span id="ttt-status">Your turn (Yash &middot; Y)</span>
+        <span id="ttt-score">Y: 0 &bull; &#x0938;: 0</span>
+      </div>
+
+      <div class="ttt-board-wrap">
+        <div class="ttt-board" id="ttt-board" aria-label="Tic Tac Toe board"></div>
+      </div>
+
+      <p class="ttt-blessing" id="ttt-blessing"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="maroon-action-btn modal-btn" id="ttt-reset-btn">New Round</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PHOTO LIGHTBOX ==================== -->
+  <div class="modal-backdrop" id="lightbox-modal" hidden>
+    <div class="modal-card lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <button type="button" class="modal-close" data-close-modal="lightbox-modal"
+        aria-label="Close photo">&times;</button>
+      <div class="lightbox-frame-wrap">
+        <img class="lightbox-photo" id="lightbox-img" src="" alt="" />
+        <img class="lightbox-gold-frame" src="./assets_clean/gold-frame.webp" loading="lazy" decoding="async" alt="" />
+      </div>
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+      <p class="lightbox-category" id="lightbox-category"></p>
+      <div class="lightbox-nav">
+        <button type="button" class="outline-gold-btn" id="lightbox-prev">&lt; Previous</button>
+        <button type="button" class="maroon

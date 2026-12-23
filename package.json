@@ -1,0 +1,11 @@
+{
+  "name": "mandalay-wedding-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yash & Sneha Mandalay Wedding Vertical Invitation Website",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "prepare-assets": "node scripts/prepare_assets.js"
+  }
+}
