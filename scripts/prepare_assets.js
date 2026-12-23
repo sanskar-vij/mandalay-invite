@@ -3,7 +3,7 @@ const path = require('path');
 const zlib = require('zlib');
 
 const SRC_DIR = path.join(__dirname, '..', 'assets');
-const OUT_DIR = path.join(__dirname, '..', 'assets_clean');
+const OUT_DIR = path.join(__dirname, '..', 'public', 'assets_clean');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 // CRC32 table for valid PNG writing

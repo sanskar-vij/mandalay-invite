@@ -1,0 +1,11 @@
+assets/
+assets_unused/
+scripts/
+node_modules/
+.git/
+.gitignore
+README.md
+package.json
+package-lock.json
+.env
+.env.*

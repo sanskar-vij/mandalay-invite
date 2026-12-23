@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname, '..', 'public');
 const args = process.argv.slice(2);
 const useAllInterfaces = args.includes('--host') || args.includes('-H');
 const HOST = useAllInterfaces ? '0.0.0.0' : '127.0.0.1';

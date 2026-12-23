@@ -4,8 +4,8 @@
   "private": true,
   "description": "Yash & Sneha Mandalay Wedding Vertical Invitation Website",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
+    "dev": "node scripts/dev-server.js",
+    "start": "node scripts/dev-server.js",
     "prepare-assets": "node scripts/prepare_assets.js"
   }
 }

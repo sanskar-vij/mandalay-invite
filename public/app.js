@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
   // ==================== CEREMONIAL WEDDING SOUND ENGINE ====================
   let audioCtx = null;
 
