@@ -52,8 +52,7 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(fullPath).toLowerCase();
     const contentType = MIME[ext] || 'application/octet-stream';
-    const isMedia = ext === '.webp' || ext === '.webm' || ext === '.png' || ext === '.mp4';
-    const cacheControl = isMedia ? 'public, max-age=86400' : 'no-cache';
+    const cacheControl = 'no-cache';
     const rangeHeader = req.headers.range;
 
     if (rangeHeader) {

@@ -7,14 +7,14 @@
   <title>Yash &amp; Sneha — Mandalay Wedding</title>
   <link rel="icon" href="data:," />
   <link rel="preload" as="image" type="image/webp" href="./assets_clean/page-1-bg.webp" />
-  <link rel="preload" as="image" type="image/webp" href="./assets_clean/monogram.webp" />
+  <link rel="preload" as="image" type="image/webp" href="./assets_clean/monogram-base-v2.webp" />
   <link rel="preload" as="image" type="image/webp" href="./assets_clean/paper-bg.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Lato:wght@400;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=47" />
 </head>
 
 <body>
@@ -27,13 +27,31 @@
       <img class="panel-full-bg" src="./assets_clean/page-1-bg.webp" fetchpriority="high" decoding="sync"
         alt="Mandalay River and Lotus Pond Cover Background" />
 
-      <!-- Center top wedding monogram with shine effect, couple name, river boat & animated standing peacock -->
+      <!-- Center top wedding monogram with shine effect, animated peacock, walking camel & couple name -->
       <div class="p1-monogram-wrap" id="p1-monogram-wrap" title="Yash &amp; Sneha">
-        <img class="p1-monogram" src="./assets_clean/monogram.webp" fetchpriority="high" decoding="sync"
+        <img class="p1-monogram" src="./assets_clean/monogram-base-v2.webp" fetchpriority="high" decoding="sync"
           alt="Yash and Sneha Wedding Monogram" />
+        <canvas class="p1-logo-peacock-canvas" id="p1-logo-peacock-canvas" aria-hidden="true"></canvas>
+        <canvas class="p1-logo-camel-canvas" id="p1-logo-camel-canvas" aria-hidden="true"></canvas>
         <span class="p1-monogram-shine" aria-hidden="true"></span>
       </div>
       <h1 class="p1-couple-name">YASH &amp; SNEHA</h1>
+      <div class="p1-ambience" aria-hidden="true">
+        <span class="lantern-glow p1-lantern-glow--left"></span>
+        <span class="lantern-glow p1-lantern-glow--right"></span>
+        <div class="water-surface-box p1-water-bay">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--2"></span>
+        </div>
+        <div class="water-surface-box p1-water-pond">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--3"></span>
+        </div>
+        <span class="water-glint p1-glint--1"></span>
+        <span class="water-glint p1-glint--2"></span>
+        <span class="water-glint p1-glint--3"></span>
+        <span class="water-glint p1-glint--4"></span>
+      </div>
       <img class="p1-boat" src="./assets_clean/wooden-boat.webp" decoding="async"
         alt="Traditional wooden boat on Mandalay river" />
       <video class="chroma-source-video" src="./assets_clean/peacock-peck.webm" autoplay loop muted playsinline
@@ -53,6 +71,17 @@
           playsinline preload="metadata" data-chroma-canvas="p2-couple-canvas" data-chroma-mode="green"
           aria-hidden="true"></video>
         <canvas class="p2-couple-canvas" id="p2-couple-canvas" aria-label="Dancing couple on Sangeet terrace"></canvas>
+        <div class="p2-ambience" aria-hidden="true">
+          <span class="lantern-glow p2-lantern-glow--left"></span>
+          <span class="lantern-glow p2-lantern-glow--right"></span>
+          <span class="lantern-glow p2-lantern-glow--pavilion"></span>
+          <span class="p2-firefly p2-ff--1"></span>
+          <span class="p2-firefly p2-ff--2"></span>
+          <span class="p2-firefly p2-ff--3"></span>
+          <span class="p2-firefly p2-ff--4"></span>
+          <span class="p2-firefly p2-ff--5"></span>
+          <span class="p2-firefly p2-ff--6"></span>
+        </div>
         <div class="p2-glow-overlay" id="p2-glow-overlay" aria-hidden="true"></div>
       </div>
 
@@ -68,7 +97,7 @@
     <section class="invite-panel panel-3" aria-label="Haldi Ceremony Courtyard">
       <div class="panel-paper"></div>
 
-      <img class="panel-full-bg" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async"
+      <img class="panel-full-bg" src="./assets_clean/page-3-bg-v2.webp" loading="lazy" decoding="async"
         alt="Haldi Ceremony Courtyard" />
 
       <div class="p3-scene-clip">
@@ -80,16 +109,56 @@
           <img class="p3-umbrella" src="./assets_clean/umbrella.webp" loading="lazy" decoding="async"
             alt="Embroidered floral Haldi parasol umbrella" />
         </div>
-        <img class="p3-fg-fences" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async" alt=""
+        <img class="p3-fg-fences" src="./assets_clean/page-3-bg-v2.webp" loading="lazy" decoding="async" alt=""
           aria-hidden="true" />
         <img class="p3-chair-right" src="./assets_clean/bench-right.webp" loading="lazy" decoding="async"
           alt="Carved sandstone Haldi chair with yellow cushions" />
-        <img class="p3-fg-bowl" src="./assets_clean/page-3-bg.webp" loading="lazy" decoding="async" alt=""
+        <img class="p3-fg-bowl" src="./assets_clean/page-3-bg-v2.webp" loading="lazy" decoding="async" alt=""
           aria-hidden="true" />
+        <div class="p3-ambience" aria-hidden="true">
+          <span class="p3-sunbeam"></span>
+          <span class="p3-breeze-sheen"></span>
+          <span class="p3-bowl-aura p3-bowl-aura--main"></span>
+          <span class="p3-bowl-aura p3-bowl-aura--small"></span>
+          <div class="water-surface-box p3-water-lake">
+            <span class="water-shimmer water-shimmer--1"></span>
+            <span class="water-shimmer water-shimmer--2"></span>
+          </div>
+          <span class="water-glint p3-lake-glint p3-lake-glint--1"></span>
+          <span class="water-glint p3-lake-glint p3-lake-glint--2"></span>
+          <span class="water-glint p3-lake-glint p3-lake-glint--3"></span>
+          <span class="p3-garland-glint p3-garland-glint--1"></span>
+          <span class="p3-garland-glint p3-garland-glint--2"></span>
+          <span class="p3-pollen p3-pollen--1"></span>
+          <span class="p3-pollen p3-pollen--2"></span>
+          <span class="p3-pollen p3-pollen--3"></span>
+          <span class="p3-pollen p3-pollen--4"></span>
+          <span class="p3-pollen p3-pollen--5"></span>
+          <span class="p3-pollen p3-pollen--6"></span>
+        </div>
+      </div>
+
+      <div class="p3-border-marigolds" id="p3-border-marigolds">
+        <button type="button" class="p3-mg-btn p3-mg--1" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-1.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--2" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-2.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--3" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-3.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--4" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-4.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--5" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-5.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--6" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-6.webp" loading="lazy" decoding="async" alt="" /></button>
+        <button type="button" class="p3-mg-btn p3-mg--7" aria-label="Tap orange marigold flower"><img
+            src="./assets_clean/p3-mg-7.webp" loading="lazy" decoding="async" alt="" /></button>
       </div>
 
       <button type="button" class="p3-bowl-hotspot p3-bowl-main" id="p3-bowl-main"
-        aria-label="Tap brass Haldi bowl to release yellow Haldi smoke"></button>
+        aria-label="Tap brass Haldi bowl to release yellow Haldi smoke">
+        <span class="p3-bowl-hint" aria-hidden="true">Tap for smoke</span>
+      </button>
       <button type="button" class="p3-bowl-hotspot p3-bowl-small" id="p3-bowl-small"
         aria-label="Tap small Haldi bowl to release yellow Haldi smoke"></button>
     </section>
@@ -98,11 +167,30 @@
     <section class="invite-panel panel-4" aria-label="Wedding Ceremony Mandap">
       <div class="panel-paper"></div>
 
-      <img class="panel-full-bg" src="./assets_clean/page-4-bg.webp" loading="lazy" decoding="async"
+      <img class="panel-full-bg" src="./assets_clean/page-4-bg-empty.webp" loading="lazy" decoding="async"
         alt="Wedding Ceremony Mandap" />
-      <img class="p4-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
-        alt="Traditional wooden boat sailing on Mandalay river" />
+      <div class="p4-ambience" aria-hidden="true">
+        <span class="p4-canopy-glow"></span>
+        <div class="water-surface-box p4-water-lake">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--2"></span>
+        </div>
+        <span class="lantern-glow p4-diya-glow--left"></span>
+        <span class="lantern-glow p4-diya-glow--right"></span>
+      </div>
+      <div class="p4-boat-wrap" aria-hidden="true">
+        <span class="p4-boat-wake"></span>
+        <img class="p4-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
+          alt="Traditional wooden boat sailing on Mandalay river" />
+      </div>
+      <img class="p4-couple" src="./assets_clean/p4-couple.webp" loading="lazy" decoding="async"
+        alt="Bride and groom standing together under the Mandap" />
       <canvas class="p4-flower-canvas" id="p4-flower-canvas" aria-hidden="true"></canvas>
+      <canvas class="p4-lamp-canvas" id="p4-lamp-canvas" aria-hidden="true"></canvas>
+      <button type="button" class="p4-lamp-hotspot p4-lamp-left" id="p4-lamp-left"
+        aria-label="Tap left brass standing lamp to grow candle flame"></button>
+      <button type="button" class="p4-lamp-hotspot p4-lamp-right" id="p4-lamp-right"
+        aria-label="Tap right brass standing lamp to grow candle flame"></button>
     </section>
 
     <!-- ==================== PANEL 5: WEDDING GAMES ==================== -->
@@ -182,20 +270,44 @@
       </div>
 
       <p class="p5-footer-note">Let the celebrations begin!</p>
+      <div class="p5-water-ambience" aria-hidden="true">
+        <div class="water-surface-box p5-water-lake">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--2"></span>
+        </div>
+      </div>
       <video class="chroma-source-video" src="./assets_clean/peacock-peck.webm" autoplay loop muted playsinline
         preload="none" data-chroma-canvas="p5-peacock-canvas" data-chroma-mode="blue" aria-hidden="true"></video>
       <canvas class="p5-peacock-canvas" id="p5-peacock-canvas"
         aria-label="Peacock pecking by the lotus riverside boulder"></canvas>
     </section>
 
-    <!-- ==================== PANEL 6: PHOTO GALLERY ==================== -->
-    <section class="invite-panel panel-6" aria-label="Photo Gallery">
+    <!-- ==================== PANEL 6: PHOTO GALLERY & THE COUNTDOWN (ONE SMOOTH PAGE) ==================== -->
+    <section class="invite-panel panel-6" aria-label="Photo Gallery and The Countdown">
       <div class="panel-paper"></div>
 
-      <img class="panel-full-bg" src="./assets_clean/page-6-bg.webp" loading="lazy" decoding="async"
+      <img class="panel-full-bg p6-bg-top" src="./assets_clean/page-6-bg.webp" loading="lazy" decoding="async"
         alt="Mandalay River photo gallery background" />
+      <img class="panel-full-bg p6-bg-bottom" src="./assets_clean/page-7-bg.webp" loading="lazy" decoding="async"
+        alt="Mandalay Hills and river landscape background" />
+      <div class="p6-ambience" aria-hidden="true">
+        <div class="water-surface-box p6-water-top">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--3"></span>
+        </div>
+        <span class="water-glint p6-glint--1"></span>
+        <span class="water-glint p6-glint--2"></span>
+        <span class="water-glint p6-glint--3"></span>
+        <span class="p6-firefly p6-ff--1"></span>
+        <span class="p6-firefly p6-ff--2"></span>
+        <span class="p6-firefly p6-ff--3"></span>
+        <span class="p6-firefly p6-ff--4"></span>
+        <span class="p6-firefly p6-ff--5"></span>
+        <span class="p6-firefly p6-ff--6"></span>
+      </div>
+      <canvas class="p6-ceremony-canvas" id="p6-ceremony-canvas" aria-hidden="true"></canvas>
 
-      <!-- Header -->
+      <!-- Photo Gallery Header -->
       <header class="panel-header p6-header">
         <p class="couple-eyebrow">YASH &amp; SNEHA</p>
         <p class="p6-sub-eyebrow">Our Favourite Moments</p>
@@ -207,24 +319,20 @@
       <!-- 3x3 Framed Photo Grid (9 Photos) -->
       <div class="gallery-grid" id="gallery-grid"></div>
 
-      <img class="p6-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
-        alt="Traditional wooden boat sailing on Mandalay river" />
-    </section>
+      <!-- Smooth Floral Divider Between Photography & Countdown -->
+      <div class="p6-countdown-bridge" aria-hidden="true">
+        <span class="pagination-line"></span>
+        <img class="lotus-divider-img bridge-lotus" src="./assets_clean/lotus-divider.webp" loading="lazy"
+          decoding="async" alt="" />
+        <span class="pagination-line"></span>
+      </div>
 
-    <!-- ==================== PANEL 7: THE COUNTDOWN ==================== -->
-    <section class="invite-panel panel-7" aria-label="The Wedding Countdown">
-      <div class="panel-paper"></div>
-
-      <img class="panel-full-bg" src="./assets_clean/page-7-bg.webp" loading="lazy" decoding="async"
-        alt="Mandalay Hills countdown background" />
-
-      <!-- Header -->
+      <!-- The Countdown Header & Live Cards -->
       <header class="panel-header p7-header">
         <h2 class="section-title">The Countdown</h2>
         <p class="section-subtitle">Counting the moments until forever.</p>
       </header>
 
-      <!-- 4 Countdown Cards -->
       <div class="countdown-row" id="countdown-row" title="Live wedding countdown">
         <div class="countdown-card">
           <img class="countdown-card-bg" src="./assets_clean/countdown-card.webp" loading="lazy" decoding="async"
@@ -252,6 +360,15 @@
         </div>
       </div>
 
+      <div class="p7-river-glints" aria-hidden="true">
+        <div class="water-surface-box p7-water-lake">
+          <span class="water-shimmer water-shimmer--1"></span>
+          <span class="water-shimmer water-shimmer--2"></span>
+        </div>
+        <span class="water-glint p7-glint--1"></span>
+        <span class="water-glint p7-glint--2"></span>
+        <span class="water-glint p7-glint--3"></span>
+      </div>
       <img class="p7-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
         alt="Traditional wooden boat sailing on Mandalay river" />
     </section>
@@ -337,7 +454,7 @@
     </div>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=47"></script>
 </body>
 
 </html>
