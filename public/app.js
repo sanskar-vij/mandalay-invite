@@ -202,93 +202,106 @@
 
   let tablaStep = 0;
 
-  function playTablaHit() {
-    const ctx = ensureAudioCtx();
-    if (!ctx || !masterBus) return;
-    const t0 = ctx.currentTime;
-    // Realistic 4-stroke classical Tabla sequence: Dha (Na+Ghe), Tin, Na, Ghe
-    const bol = ['Dha', 'Tin', 'Na', 'Ghe'][tablaStep % 4];
-    tablaStep += 1;
-
-    // Sharp finger/goat-skin transient click on Dayan edge strokes
-    if (noiseBuffer && (bol === 'Dha' || bol === 'Na' || bol === 'Tin')) {
+  function triggerTablaStroke(ctx, master, t0, bol) {
+    // 1. Crisp acoustic goat-skin & wooden rim transient (no harsh white hiss)
+    if (noiseBuffer) {
       const slap = ctx.createBufferSource();
       slap.buffer = noiseBuffer;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(bol === 'Tin' ? 1900 : 2650, t0);
-      bp.Q.setValueAtTime(3.2, t0);
+      bp.frequency.setValueAtTime(bol === 'Ge' ? 320 : (bol === 'Tun' ? 1150 : 1950), t0);
+      bp.Q.setValueAtTime(bol === 'Ge' ? 1.8 : 2.6, t0);
       const sAmp = ctx.createGain();
-      sAmp.gain.setValueAtTime(bol === 'Na' ? 0.34 : 0.24, t0);
-      sAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.022);
+      const sPeak = bol === 'Na' ? 0.30 : (bol === 'Ge' ? 0.20 : 0.24);
+      sAmp.gain.setValueAtTime(0.0001, t0);
+      sAmp.gain.linearRampToValueAtTime(sPeak, t0 + 0.0015);
+      sAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.016);
       slap.connect(bp);
       bp.connect(sAmp);
-      sAmp.connect(masterBus);
+      sAmp.connect(master);
       slap.start(t0);
-      slap.stop(t0 + 0.026);
+      slap.stop(t0 + 0.02);
     }
 
-    // Tuned wooden Dayan (treble) with circular syahi membrane partials (1.0x, 1.58x, 2.02x)
-    if (bol === 'Dha' || bol === 'Tin' || bol === 'Na') {
-      const f0 = bol === 'Na' ? 328 : bol === 'Tin' ? 314 : 322;
+    // 2. Dayan wooden body & Raman syahi circular membrane overtones (crisp percussive ring, fast high-mode decay)
+    if (bol === 'Na' || bol === 'Tin' || bol === 'Tun' || bol === 'Dhin') {
+      const f0 = bol === 'Na' ? 318 : (bol === 'Tin' ? 296 : (bol === 'Tun' ? 276 : 302));
       const modes = [
-        { mul: 1.0, peak: 0.38, dur: bol === 'Tin' ? 0.44 : 0.32 },
-        { mul: 1.58, peak: bol === 'Na' ? 0.22 : 0.14, dur: 0.22 },
-        { mul: 2.02, peak: 0.14, dur: 0.26 }
+        { mul: 1.00, peak: 0.36, dur: bol === 'Tun' ? 0.28 : 0.19 },
+        { mul: 1.52, peak: bol === 'Na' ? 0.22 : 0.13, dur: 0.12 },
+        { mul: 2.00, peak: bol === 'Na' ? 0.15 : 0.10, dur: 0.095 },
+        { mul: 2.55, peak: 0.075, dur: 0.06 }
       ];
-      modes.forEach((m) => {
+      for (const m of modes) {
         const osc = ctx.createOscillator();
         const oAmp = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f0 * m.mul * 1.03, t0);
-        osc.frequency.exponentialRampToValueAtTime(f0 * m.mul, t0 + 0.035);
+        osc.frequency.setValueAtTime(f0 * m.mul * 1.035, t0);
+        osc.frequency.exponentialRampToValueAtTime(f0 * m.mul, t0 + 0.012);
         oAmp.gain.setValueAtTime(0.0001, t0);
-        oAmp.gain.linearRampToValueAtTime(m.peak, t0 + 0.004);
+        oAmp.gain.linearRampToValueAtTime(m.peak, t0 + 0.0025);
         oAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + m.dur);
         osc.connect(oAmp);
-        oAmp.connect(masterBus);
+        oAmp.connect(master);
         osc.start(t0);
-        osc.stop(t0 + m.dur + 0.02);
-      });
+        osc.stop(t0 + m.dur + 0.015);
+      }
     }
 
-    // Deep resonant brass kettle Bayan (Ghe bass pitch sweep + chesty thump)
-    if (bol === 'Dha' || bol === 'Ghe') {
+    // 3. Acoustic Bayan kettle thump (tight physical leather tension drop over 18ms, no electronic siren glide)
+    if (bol === 'Dhin' || bol === 'Ge') {
       const baya = ctx.createOscillator();
-      const bHarm = ctx.createOscillator();
+      const bOver = ctx.createOscillator();
       const bAmp = ctx.createGain();
       const bLp = ctx.createBiquadFilter();
 
       baya.type = 'sine';
-      bHarm.type = 'triangle';
-      const startF = bol === 'Ghe' ? 215 : 185;
-      const settleF = bol === 'Ghe' ? 76 : 68;
-      baya.frequency.setValueAtTime(startF, t0);
-      baya.frequency.exponentialRampToValueAtTime(settleF, t0 + 0.13);
-      bHarm.frequency.setValueAtTime(startF * 1.5, t0);
-      bHarm.frequency.exponentialRampToValueAtTime(settleF * 1.5, t0 + 0.11);
+      bOver.type = 'triangle';
+      baya.frequency.setValueAtTime(116, t0);
+      baya.frequency.exponentialRampToValueAtTime(88, t0 + 0.022);
+      bOver.frequency.setValueAtTime(178, t0);
+      bOver.frequency.exponentialRampToValueAtTime(134, t0 + 0.022);
 
-      const hGain = ctx.createGain();
-      hGain.gain.setValueAtTime(0.22, t0);
+      const oGain = ctx.createGain();
+      oGain.gain.setValueAtTime(0.18, t0);
 
       bLp.type = 'lowpass';
-      bLp.frequency.setValueAtTime(520, t0);
+      bLp.frequency.setValueAtTime(340, t0);
 
       bAmp.gain.setValueAtTime(0.0001, t0);
-      bAmp.gain.linearRampToValueAtTime(0.46, t0 + 0.008);
-      bAmp.gain.exponentialRampToValueAtTime(0.14, t0 + 0.16);
-      bAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+      bAmp.gain.linearRampToValueAtTime(0.32, t0 + 0.004);
+      bAmp.gain.exponentialRampToValueAtTime(0.08, t0 + 0.09);
+      bAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.21);
 
       baya.connect(bLp);
-      bHarm.connect(hGain);
-      hGain.connect(bLp);
+      bOver.connect(oGain);
+      oGain.connect(bLp);
       bLp.connect(bAmp);
-      bAmp.connect(masterBus);
+      bAmp.connect(master);
 
       baya.start(t0);
-      bHarm.start(t0);
-      baya.stop(t0 + 0.45);
-      bHarm.stop(t0 + 0.45);
+      bOver.start(t0);
+      baya.stop(t0 + 0.24);
+      bOver.stop(t0 + 0.24);
+    }
+  }
+
+  function playTablaHit() {
+    const ctx = ensureAudioCtx();
+    if (!ctx || !masterBus) return;
+    const t0 = ctx.currentTime;
+    // Crisp melodic Indian Tabla bol cycle: Na, Tin, Dhin (with quick Na-Dhin grace), Tun
+    const step = tablaStep % 4;
+    tablaStep += 1;
+    if (step === 0) {
+      triggerTablaStroke(ctx, masterBus, t0, 'Dhin');
+    } else if (step === 1) {
+      triggerTablaStroke(ctx, masterBus, t0, 'Na');
+    } else if (step === 2) {
+      triggerTablaStroke(ctx, masterBus, t0, 'Na');
+      triggerTablaStroke(ctx, masterBus, t0 + 0.095, 'Dhin');
+    } else {
+      triggerTablaStroke(ctx, masterBus, t0, 'Tun');
     }
   }
 
@@ -885,38 +898,30 @@
     return String(n).padStart(2, '0');
   }
 
-  function setCdDigit(el, text, pulse) {
+  function setCdDigit(el, text) {
     if (!el) return;
     if (el.textContent !== text) {
       el.textContent = text;
-      if (pulse) {
-        el.classList.remove('is-ticking');
-        void el.offsetWidth;
-        el.classList.add('is-ticking');
-      }
     }
   }
 
-  function renderCountdown(sec, pulse = true) {
+  function renderCountdown(sec) {
     if (!cdDays || !cdHours || !cdMinutes || !cdSeconds) return;
     const d = Math.floor(sec / 86400);
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
     const s = sec % 60;
-    setCdDigit(cdDays, pad2(d), pulse);
-    setCdDigit(cdHours, pad2(h), pulse);
-    setCdDigit(cdMinutes, pad2(m), pulse);
-    setCdDigit(cdSeconds, pad2(s), pulse);
-    if (pulse && typeof window.pulseCountdownSparks === 'function') {
-      window.pulseCountdownSparks();
-    }
+    setCdDigit(cdDays, pad2(d));
+    setCdDigit(cdHours, pad2(h));
+    setCdDigit(cdMinutes, pad2(m));
+    setCdDigit(cdSeconds, pad2(s));
   }
 
   function startCountdown() {
-    renderCountdown(remainingSeconds, false);
+    renderCountdown(remainingSeconds);
     setInterval(() => {
       remainingSeconds = Math.max(0, remainingSeconds - 1);
-      renderCountdown(remainingSeconds, true);
+      renderCountdown(remainingSeconds);
     }, 1000);
   }
 
@@ -1089,24 +1094,28 @@
     uniform sampler2D u_texA;
     uniform sampler2D u_texB;
     uniform float u_blend;
+    uniform float u_cutCorner;
     varying vec2 v_uv;
 
     vec4 keyBlue(vec4 c, vec2 uv) {
-      if (uv.x > 0.90 && uv.y > 0.85) return vec4(0.0);
+      if (u_cutCorner > 0.5 && uv.x > 0.90 && uv.y > 0.85) return vec4(0.0);
       float edgeFeather = smoothstep(0.0, 0.015, uv.x) * smoothstep(1.0, 0.985, uv.x) * smoothstep(0.996, 0.97, uv.y);
       float maxRG = max(c.r * 1.12, c.g * 1.10);
       float screenDominance = c.b - maxRG;
-      float rawMask = smoothstep(0.06, 0.24, screenDominance) * smoothstep(0.20, 0.34, c.b);
+      float rawMask = smoothstep(0.04, 0.25, screenDominance) * smoothstep(0.20, 0.34, c.b);
       float alpha = (1.0 - rawMask) * edgeFeather;
-      if (alpha < 0.02) return vec4(0.0);
+      if (alpha < 0.025) return vec4(0.0);
 
-      float maxRaw = max(c.r, c.g);
-      float edgeMask = max(1.0 - smoothstep(0.75, 0.99, alpha), smoothstep(0.01, 0.14, c.b - maxRaw * 1.04));
-      float spill = max(0.0, c.b - maxRaw * 1.02) * edgeMask * smoothstep(0.18, 0.35, c.b);
+      // Recover clean foreground silk/veil brightness along anti-aliased blue edges to kill dark fringe
+      float unmix = clamp(1.0 - alpha, 0.0, 0.84);
+      vec3 fg = clamp((c.rgb - unmix * vec3(0.0, 0.141, 0.969)) / max(alpha, 0.30), 0.0, 1.0);
+      float maxRaw = max(fg.r, fg.g);
+      float edgeMask = max(1.0 - smoothstep(0.75, 0.99, alpha), smoothstep(0.01, 0.14, fg.b - maxRaw * 1.04));
+      float spill = max(0.0, fg.b - maxRaw * 1.01) * edgeMask * smoothstep(0.12, 0.32, fg.b);
       vec3 clean = vec3(
-        clamp(c.r + spill * 0.10, 0.0, 1.0),
-        clamp(c.g + spill * 0.16, 0.0, 1.0),
-        clamp(c.b - spill * 0.96, 0.0, 1.0)
+        clamp(fg.r + spill * 0.16, 0.0, 1.0),
+        clamp(fg.g + spill * 0.20, 0.0, 1.0),
+        clamp(fg.b - spill * 0.95, 0.0, 1.0)
       );
       return vec4(clean * alpha, alpha);
     }
@@ -1123,10 +1132,10 @@
     }
   `;
 
-  function keyFrameCpu(d, w, h, mode) {
+  function keyFrameCpu(d, w, h, mode, cutCorner = true) {
     if (mode === 'blue') {
-      const cutX = Math.floor(w * 0.90);
-      const cutY = Math.floor(h * 0.85);
+      const cutX = cutCorner ? Math.floor(w * 0.90) : w + 1;
+      const cutY = cutCorner ? Math.floor(h * 0.85) : h + 1;
       for (let i = 0; i < d.length; i += 4) {
         const pxIdx = i >> 2;
         const x = pxIdx % w;
@@ -1173,7 +1182,10 @@
     if (!video || !canvas) return null;
 
     const autoStart = canvas.id === 'p1-peacock-canvas';
-    const loopPair = createDualLoopPair(video, mode === 'blue' ? 0.45 : 0.95, autoStart);
+    const cutCorner = video.dataset.chromaCut !== 'none';
+    const customXfade = Number(video.dataset.chromaXfade);
+    const xfadeSec = Number.isFinite(customXfade) ? customXfade : (mode === 'blue' ? 0.45 : 0.95);
+    const loopPair = createDualLoopPair(video, xfadeSec, autoStart);
     const gl = canvas.getContext('webgl', {
       alpha: true,
       premultipliedAlpha: true,
@@ -1231,6 +1243,8 @@
       gl.uniform1i(gl.getUniformLocation(prog, 'u_texA'), 0);
       gl.uniform1i(gl.getUniformLocation(prog, 'u_texB'), 1);
       const blendLoc = gl.getUniformLocation(prog, 'u_blend');
+      const cutCornerLoc = gl.getUniformLocation(prog, 'u_cutCorner');
+      if (cutCornerLoc) gl.uniform1f(cutCornerLoc, cutCorner ? 1.0 : 0.0);
 
       renderFrame = (force = false) => {
         const { active, standby, blend } = loopPair.step();
@@ -1288,7 +1302,7 @@
         }
         octx.drawImage(active, 0, 0);
         const frame = octx.getImageData(0, 0, off.width, off.height);
-        keyFrameCpu(frame.data, off.width, off.height, mode);
+        keyFrameCpu(frame.data, off.width, off.height, mode, cutCorner);
         ctx.putImageData(frame, 0, 0);
         firstDrawn = true;
       };
@@ -1325,7 +1339,7 @@
           stopLoop();
           loopPair.pauseOffscreen();
         }
-      }, { rootMargin: '360px 0px' });
+      }, { rootMargin: canvas.id === 'p4-couple-canvas' ? '600px 0px' : '360px 0px' });
       obs.observe(canvas);
     }
 
@@ -2032,7 +2046,7 @@
         const img = new Image();
         img.decoding = 'async';
         img.onload = async () => {
-          try { if (img.decode) await img.decode(); } catch {}
+          try { if (img.decode) await img.decode(); } catch { }
           resolve(img);
         };
         img.onerror = () => resolve(null);
@@ -2194,13 +2208,13 @@
       // Fold kinematics: front knees bend forward (+0.78 rad) & lower shins tuck backward (-1.78 rad) under chest;
       // Hind thighs fold forward/up (-0.90 rad) & lower hind shins tuck forward/down (+1.72 rad)!
       const flThigh = frontFold * 0.78;
-      const flShin  = frontFold * -1.82;
+      const flShin = frontFold * -1.82;
       const frThigh = frontFold * 0.74;
-      const frShin  = frontFold * -1.78;
+      const frShin = frontFold * -1.78;
       const blThigh = hindFold * -0.88;
-      const blShin  = hindFold * 1.72;
+      const blShin = hindFold * 1.72;
       const brThigh = hindFold * -0.92;
-      const brShin  = hindFold * 1.76;
+      const brShin = hindFold * 1.76;
 
       // Far legs
       drawArticulatedLeg(parts.fr, FR_HIP, frThigh, frShin);
@@ -2273,264 +2287,442 @@
   }
   setupLogoCamelAnimation();
 
-  // Haldi bowl tap -> yellow Haldi color smoke billowing from behind the courtyard fences
-  const smokeCanvas = document.getElementById('p3-smoke-canvas');
-  const sCtx = smokeCanvas ? smokeCanvas.getContext('2d') : null;
-  const smokePuffs = [];
-  let smokeAnimId = null;
+  // Unified Volumetric Smoke Sprite Builder & Plume Engine (Panel 3 Haldi fence jets + Panel 4 Mandap multi-color fan)
+  const SMOKE_SPRITE_SIZE = 168;
+  const SMOKE_PALETTES = {
+    haldi: { shade: [236, 182, 24], mid: [252, 218, 52], lit: [255, 246, 154] },
+    lavender: { shade: [148, 102, 208], mid: [198, 154, 244], lit: [236, 216, 255] },
+    rose: { shade: [216, 76, 120], mid: [244, 134, 168], lit: [255, 210, 226] },
+    marigold: { shade: [228, 156, 22], mid: [250, 200, 48], lit: [255, 238, 148] },
+    coral: { shade: [224, 108, 84], mid: [252, 152, 120], lit: [255, 218, 202] },
+    aqua: { shade: [78, 172, 186], mid: [128, 212, 220], lit: [204, 244, 248] }
+  };
 
-  function syncSmokeCanvasSize() {
-    if (!smokeCanvas) return;
-    const rect = smokeCanvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const targetW = Math.round(rect.width * Math.min(window.devicePixelRatio || 1, 2));
-    const targetH = Math.round(rect.height * Math.min(window.devicePixelRatio || 1, 2));
-    if (smokeCanvas.width !== targetW || smokeCanvas.height !== targetH) {
-      smokeCanvas.width = targetW;
-      smokeCanvas.height = targetH;
+  function smokeHash2(ix, iy, seed) {
+    let h = Math.imul(ix ^ seed, 374761393) + Math.imul(iy ^ Math.imul(seed, 668265263), 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function smokeValNoise(x, y, seed) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const u = fx * fx * (3 - 2 * fx);
+    const v = fy * fy * (3 - 2 * fy);
+    const a = smokeHash2(ix, iy, seed);
+    const b = smokeHash2(ix + 1, iy, seed);
+    const c = smokeHash2(ix, iy + 1, seed);
+    const d = smokeHash2(ix + 1, iy + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+
+  function smokeFbm(x, y, seed) {
+    let sum = 0;
+    let amp = 0.52;
+    let freq = 1.0;
+    for (let o = 0; o < 4; o++) {
+      sum += amp * smokeValNoise(x * freq, y * freq, seed + o * 101);
+      freq *= 2.04;
+      amp *= 0.48;
+    }
+    return sum;
+  }
+
+  function smokeWorleyBillow(x, y, seed) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    let minD2 = 9.0;
+    for (let oy = -1; oy <= 1; oy++) {
+      for (let ox = -1; ox <= 1; ox++) {
+        const cx = ix + ox;
+        const cy = iy + oy;
+        const jx = cx + 0.14 + 0.72 * smokeHash2(cx, cy, seed);
+        const jy = cy + 0.14 + 0.72 * smokeHash2(cx, cy, seed + 37);
+        const dx = jx - x;
+        const dy = jy - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD2) minD2 = d2;
+      }
+    }
+    return Math.max(0, 1.0 - Math.sqrt(minD2) * 1.12);
+  }
+
+  const smokeTemplates = [];
+  const smokeSpriteCache = new Map();
+
+  function ensureSmokeTemplates() {
+    if (smokeTemplates.length > 0 || typeof document === 'undefined') return;
+    const S = SMOKE_SPRITE_SIZE;
+    const invS = 1 / S;
+    const hBuf = new Float32Array(S * S);
+
+    for (let sp = 0; sp < 6; sp++) {
+      const seed = 731 + sp * 919;
+      hBuf.fill(0);
+
+      const lobes = [];
+      for (let l = 0; l < 4; l++) {
+        const ang = (l / 4) * Math.PI * 2 + smokeHash2(sp, l, seed) * 1.1;
+        const dist = l === 0 ? 0.03 : (0.13 + smokeHash2(l, sp, seed + 13) * 0.14);
+        lobes.push({
+          cx: 0.5 + Math.cos(ang) * dist,
+          cy: 0.5 + Math.sin(ang) * dist,
+          rad: l === 0 ? 0.36 : (0.22 + smokeHash2(l, sp, seed + 29) * 0.10),
+          wt: l === 0 ? 1.0 : (0.76 + smokeHash2(l, sp, seed + 47) * 0.22)
+        });
+      }
+
+      for (let py = 0; py < S; py++) {
+        const ny = py * invS;
+        const row = py * S;
+        for (let px = 0; px < S; px++) {
+          const nx = px * invS;
+          const rx = nx - 0.5;
+          const ry = ny - 0.5;
+          const boxDist = Math.hypot(rx, ry);
+          if (boxDist > 0.48) continue;
+
+          const wx = smokeFbm(nx * 2.4, ny * 2.4, seed + 17) - 0.5;
+          const wy = smokeFbm(nx * 2.4 + 4.3, ny * 2.4 + 8.7, seed + 59) - 0.5;
+          const ux = nx + wx * 0.24;
+          const uy = ny + wy * 0.24;
+
+          let env = 0;
+          for (let l = 0; l < lobes.length; l++) {
+            const lb = lobes[l];
+            const d = Math.hypot(ux - lb.cx, uy - lb.cy) / lb.rad;
+            if (d < 1.0) {
+              const t = 1 - d;
+              const v = t * t * (3 - 2 * t) * lb.wt;
+              if (v > env) env = v;
+            }
+          }
+          if (env <= 0.012) continue;
+
+          const bLarge = smokeWorleyBillow(ux * 2.5, uy * 2.5, seed + 211);
+          const wisp = smokeFbm(ux * 4.8 + wx * 0.6, uy * 4.8 - wy * 0.6, seed + 613);
+          const cloudStruct = 0.42 * bLarge + 0.58 * wisp;
+          const boxFade = boxDist > 0.30 ? Math.max(0, 1 - (boxDist - 0.30) / 0.18) : 1.0;
+          const softBox = boxFade * boxFade * (3 - 2 * boxFade);
+          hBuf[row + px] = Math.min(1.0, Math.max(0, env * (0.72 + cloudStruct * 0.58) + (cloudStruct - 0.52) * 0.26) * softBox);
+        }
+      }
+
+      const densOut = new Float32Array(S * S);
+      const lightOut = new Float32Array(S * S);
+      const sampleH = (sx, sy) => (sx < 0 || sx >= S || sy < 0 || sy >= S) ? 0 : hBuf[sy * S + sx];
+
+      for (let py = 0; py < S; py++) {
+        const row = py * S;
+        for (let px = 0; px < S; px++) {
+          const idx = row + px;
+          const dens = hBuf[idx];
+          if (dens <= 0.018) continue;
+          const occl = (
+            0.45 * sampleH(px - 5, py - 5) +
+            0.35 * sampleH(px - 10, py - 11) +
+            0.20 * sampleH(px - 16, py - 18)
+          );
+          densOut[idx] = dens;
+          lightOut[idx] = Math.max(0, Math.min(1.0, 0.64 + (dens - occl) * 0.85 - dens * 0.12));
+        }
+      }
+      smokeTemplates.push({ densOut, lightOut });
     }
   }
 
-  const HALDI_SMOKE_COLORS = [
-    [255, 224, 52],
-    [250, 186, 12],
-    [244, 152, 8],
-    [255, 238, 108]
-  ];
+  function getSmokeSprites(paletteKey) {
+    if (smokeSpriteCache.has(paletteKey)) return smokeSpriteCache.get(paletteKey);
+    ensureSmokeTemplates();
+    if (smokeTemplates.length === 0) return [];
+    const pal = SMOKE_PALETTES[paletteKey] || SMOKE_PALETTES.haldi;
+    const S = SMOKE_SPRITE_SIZE;
+    const list = [];
 
-  // Pre-bake 4 multi-octave fractal Brownian motion (fBm) wispy organic Haldi smoke textures (zero circular blobs!)
-  const haldiCloudBrushes = (() => {
-    const brushes = [];
-    if (typeof document === 'undefined') return brushes;
-    const S = 96;
-    const hash2 = (ix, iy, seed) => {
-      const n = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453;
-      return n - Math.floor(n);
-    };
-    const vNoise = (x, y, seed) => {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
-      const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
-      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-    };
-    const fbm = (x, y, seed) => (
-      vNoise(x, y, seed) * 0.54 +
-      vNoise(x * 2.1 + 3.1, y * 2.1 + 1.7, seed) * 0.27 +
-      vNoise(x * 4.3 + 7.2, y * 4.3 + 5.4, seed) * 0.13 +
-      vNoise(x * 8.7 + 2.4, y * 8.7 + 9.1, seed) * 0.06
-    );
-
-    for (let bIdx = 0; bIdx < 4; bIdx++) {
+    for (let sp = 0; sp < smokeTemplates.length; sp++) {
+      const { densOut, lightOut } = smokeTemplates[sp];
       const c = document.createElement('canvas');
       c.width = S;
       c.height = S;
-      const bCtx = c.getContext('2d');
-      if (!bCtx) continue;
-      const img = bCtx.createImageData(S, S);
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(S, S);
       const data = img.data;
-      const seed = bIdx * 11 + 3;
-      const [baseR, baseG, baseB] = HALDI_SMOKE_COLORS[bIdx % HALDI_SMOKE_COLORS.length];
 
-      for (let py = 0; py < S; py++) {
-        for (let px = 0; px < S; px++) {
-          const nx = (px - S * 0.5) / (S * 0.48);
-          const ny = (py - S * 0.5) / (S * 0.48);
-          const dist = Math.hypot(nx, ny);
-          const idx = (py * S + px) * 4;
-          if (dist >= 1.0) { data[idx + 3] = 0; continue; }
-
-          const turb = fbm((px / S) * 4.6, (py / S) * 4.6, seed);
-          const crest = fbm((px / S) * 3.1 + 5.2, (py / S) * 3.1 - 2.3, seed + 5);
-          // Irregular wispy edge & internal cottony smoke turbulence fade
-          const radialFade = Math.pow(1 - dist, 1.45);
-          const wisp = Math.max(0, (turb * 1.42 - 0.18) * radialFade);
-          const alpha = Math.min(255, Math.round(wisp * 238));
-          if (alpha <= 1) { data[idx + 3] = 0; continue; }
-
-          // Directional sunlight highlights on upper crests, deep saffron-amber folds on bottom trails
-          const lit = crest * 0.65 - ny * 0.28 + nx * 0.12;
-          const r = Math.min(255, Math.max(0, Math.round(baseR + lit * 26 - (1 - turb) * 24)));
-          const g = Math.min(255, Math.max(0, Math.round(baseG + lit * 34 - (1 - turb) * 36)));
-          const b = Math.min(255, Math.max(0, Math.round(baseB + lit * 42)));
-          data[idx] = r;
-          data[idx + 1] = g;
-          data[idx + 2] = b;
-          data[idx + 3] = alpha;
+      for (let i = 0; i < densOut.length; i++) {
+        const dens = densOut[i];
+        if (dens <= 0.018) continue;
+        const light = lightOut[i];
+        let r;
+        let g;
+        let b;
+        if (light > 0.55) {
+          const t = (light - 0.55) / 0.45;
+          r = Math.round(pal.mid[0] + t * (pal.lit[0] - pal.mid[0]));
+          g = Math.round(pal.mid[1] + t * (pal.lit[1] - pal.mid[1]));
+          b = Math.round(pal.mid[2] + t * (pal.lit[2] - pal.mid[2]));
+        } else {
+          const t = light / 0.55;
+          r = Math.round(pal.shade[0] + t * (pal.mid[0] - pal.shade[0]));
+          g = Math.round(pal.shade[1] + t * (pal.mid[1] - pal.shade[1]));
+          b = Math.round(pal.shade[2] + t * (pal.mid[2] - pal.shade[2]));
         }
+        const pi = i * 4;
+        data[pi] = r;
+        data[pi + 1] = g;
+        data[pi + 2] = b;
+        data[pi + 3] = Math.max(0, Math.min(255, Math.round(Math.pow(Math.min(1.0, dens * 1.08), 1.05) * 204)));
       }
-      bCtx.putImageData(img, 0, 0);
-      brushes.push(c);
+      ctx.putImageData(img, 0, 0);
+      list.push(c);
     }
-    return brushes;
-  })();
-
-  let haldiBurnUntil = 0;
-  let lastHaldiTick = 0;
-
-  function emitHaldiCanisterStep(now, burstLead = false) {
-    // 4 canisters tucked cleanly behind left/right stone courtyard fences & carved chairs (z-index behind fence/chairs!)
-    const canisters = [
-      { x: 0.19, y: 0.79, dir: 1 },
-      { x: 0.10, y: 0.81, dir: 0.65 },
-      { x: 0.81, y: 0.785, dir: -1 },
-      { x: 0.90, y: 0.805, dir: -0.65 }
-    ];
-    const burnLeft = Math.max(0, (haldiBurnUntil - now) / 5400);
-    const intensity = burstLead ? 1.0 : Math.min(1, 0.35 + burnLeft * 0.85);
-    const perNozzle = burstLead ? 3 : (Math.random() < (0.55 * intensity) ? 1 : 0);
-
-    canisters.forEach((cn, cIdx) => {
-      for (let k = 0; k < perNozzle && smokePuffs.length < 210; k++) {
-        const upAngle = (Math.random() - 0.5) * 0.0024;
-        const speedMul = burstLead ? (0.85 + k * 0.22) : 1;
-        smokePuffs.push({
-          x: cn.x + (Math.random() - 0.5) * 0.02,
-          y: cn.y + (Math.random() - 0.5) * 0.015,
-          vx: cn.dir * (0.0008 + Math.random() * 0.0022) + upAngle,
-          vy: -(0.0036 + Math.random() * 0.0034) * speedMul,
-          drag: 0.988,
-          vDrag: 0.992,
-          gravity: -0.000007,
-          sway: 0.00095 + Math.random() * 0.00085,
-          phase: Math.random() * Math.PI * 2,
-          rot: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.024,
-          radius: 10 + Math.random() * 8,
-          grow: 0.32 + Math.random() * 0.24,
-          peakAlpha: (0.28 + Math.random() * 0.14) * intensity,
-          age: burstLead ? (6 + k * 4) : 0,
-          maxAge: 155 + Math.floor(Math.random() * 65),
-          rgb: HALDI_SMOKE_COLORS[(cIdx + Math.floor(Math.random() * 4)) % HALDI_SMOKE_COLORS.length],
-          brushIdx: (cIdx + Math.floor(Math.random() * 4)) % 4,
-          isMote: false
-        });
-      }
-      if ((burstLead || Math.random() < 0.38 * intensity) && smokePuffs.length < 220) {
-        smokePuffs.push({
-          x: cn.x + (Math.random() - 0.5) * 0.03,
-          y: cn.y - Math.random() * 0.02,
-          vx: cn.dir * (0.001 + Math.random() * 0.004) + (Math.random() - 0.5) * 0.003,
-          vy: -(0.0042 + Math.random() * 0.005),
-          drag: 0.985,
-          vDrag: 0.990,
-          gravity: 0.000035,
-          sway: 0.0011,
-          phase: Math.random() * Math.PI * 2,
-          rot: 0,
-          spin: 0,
-          radius: 1.4 + Math.random() * 2.1,
-          grow: 0,
-          peakAlpha: 0.72 + Math.random() * 0.24,
-          age: 2,
-          maxAge: 92 + Math.floor(Math.random() * 40),
-          rgb: HALDI_SMOKE_COLORS[Math.floor(Math.random() * HALDI_SMOKE_COLORS.length)],
-          brushIdx: 0,
-          isMote: true
-        });
-      }
-    });
+    smokeSpriteCache.set(paletteKey, list);
+    return list;
   }
 
-  function renderHaldiSmoke(now = performance.now()) {
-    if (!sCtx || !smokeCanvas) {
-      smokeAnimId = null;
-      return;
-    }
-    syncSmokeCanvasSize();
-    const w = smokeCanvas.width;
-    const h = smokeCanvas.height;
-    const dtScale = lastHaldiTick ? Math.min(2.2, Math.max(0.5, (now - lastHaldiTick) / 16.67)) : 1;
-    lastHaldiTick = now;
+  function createSmokePlumeRunner(canvas, config) {
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (!canvas || !ctx) return () => { };
 
-    // Continuously burn & feed fresh organic wispy Haldi smoke for ~5.4 seconds per tap!
-    if (now < haldiBurnUntil) {
-      emitHaldiCanisterStep(now, false);
-    }
+    const puffs = [];
+    let burnUntil = 0;
+    let lastTick = 0;
+    let animId = null;
+    let emitAccum = 0;
+    let emitSerial = 0;
 
-    sCtx.clearRect(0, 0, w, h);
-
-    for (let i = smokePuffs.length - 1; i >= 0; i--) {
-      const p = smokePuffs[i];
-      p.age += dtScale;
-      if (p.age >= p.maxAge) {
-        smokePuffs.splice(i, 1);
-        continue;
+    const syncSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tw = Math.round(rect.width * dpr);
+      const th = Math.round(rect.height * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
       }
-      const prog = p.age / p.maxAge;
-      if (p.drag) p.vx *= Math.pow(p.drag, dtScale);
-      p.vy *= Math.pow(p.vDrag || 0.992, dtScale);
-      if (p.gravity) p.vy += p.gravity * dtScale;
-      // Gentle swirling thermal curl as plumes rise behind chairs & foliage
-      p.x += (p.vx + Math.sin(p.age * 0.065 + p.phase) * p.sway) * dtScale;
-      p.y += (p.vy + Math.cos(p.age * 0.052 + p.phase) * (p.sway * 0.35)) * dtScale;
-      p.rot += p.spin * dtScale;
-      if (p.grow) {
-        p.radius += p.grow * Math.max(0.14, 1 - prog * 0.8) * dtScale;
+    };
+
+    const panelNode = canvas.closest('.invite-panel');
+    if (typeof IntersectionObserver !== 'undefined' && panelNode) {
+      const preObs = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          config.palettes.forEach(getSmokeSprites);
+          preObs.disconnect();
+        }
+      }, { rootMargin: '700px 0px' });
+      preObs.observe(panelNode);
+    }
+
+    const step = (w, h, dt, now, isBurning) => {
+      const simSec = now * 0.001;
+      if (isBurning) {
+        const remMs = burnUntil - now;
+        const pressure = remMs > 450 ? 1.0 : Math.max(0.08, remMs / 450);
+        emitAccum += dt * config.rate * pressure;
+        const count = Math.floor(emitAccum);
+        emitAccum -= count;
+        for (let k = 0; k < count; k++) {
+          const puff = config.buildPuff(w, h, simSec, pressure, emitSerial++);
+          if (puff) puffs.push(puff);
+        }
+        if (puffs.length > 390) puffs.splice(0, puffs.length - 390);
       }
 
-      const fadeIn = Math.min(1, p.age / 12);
-      const fadeOut = Math.pow(1 - prog, 1.45);
-      const alpha = p.peakAlpha * fadeIn * fadeOut;
+      const drag = Math.exp(-config.dragRate * dt);
+      for (let i = puffs.length - 1; i >= 0; i--) {
+        const p = puffs[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          puffs.splice(i, 1);
+          continue;
+        }
+        const flowAngle = (smokeValNoise(p.x / w * 2.8 + simSec * 0.36, p.y / h * 2.8 - simSec * 0.28, 409) - 0.5) * 5.8;
+        const ageFrac = p.age / p.life;
+        const turbMag = w * 0.105 * config.turbScale * (0.25 + 0.75 * ageFrac);
+        const fanOutX = config.fanSpread ? (p.x / w - 0.5) * w * config.fanSpread * ageFrac : 0;
+        p.vx = p.vx * drag + (Math.cos(flowAngle) * turbMag + fanOutX) * dt;
+        p.vy = p.vy * drag + (Math.sin(flowAngle) * turbMag - h * config.buoyancy) * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.spin * dt * (1 - 0.35 * ageFrac);
+      }
+    };
 
-      const px = p.x * w;
-      const py = p.y * h;
-      const pr = p.radius * (w / 460);
-      const [r, g, b] = p.rgb;
+    const draw = (w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      if (puffs.length === 0) return;
 
-      if (p.isMote) {
-        sCtx.save();
-        sCtx.globalAlpha = Math.min(0.92, alpha * 1.35);
-        sCtx.fillStyle = `rgb(${r},${g},${b})`;
-        sCtx.beginPath();
-        sCtx.arc(px, py, Math.max(1.1, pr), 0, Math.PI * 2);
-        sCtx.fill();
-        sCtx.restore();
+      ctx.save();
+      for (let i = 0; i < puffs.length; i++) {
+        const p = puffs[i];
+        const sprites = getSmokeSprites(p.palette);
+        const sprite = sprites[p.spriteIdx];
+        if (!sprite) continue;
+
+        const u = p.age / p.life;
+        const scale = 1.0 + (p.maxScale - 1.0) * Math.pow(u, 0.74);
+        const diam = p.rad * 2 * scale;
+        const fadeIn = u < 0.03 ? (0.4 + 0.6 * (u / 0.03)) : 1.0;
+        const fadeOut = u > 0.22 ? Math.pow(Math.max(0, 1 - (u - 0.22) / 0.78), 1.55) : 1.0;
+        const alpha = p.peakAlpha * fadeIn * fadeOut;
+        if (alpha < 0.008) continue;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(p.flipX * p.stretch, 1 / p.stretch);
+        ctx.drawImage(sprite, -diam * 0.5, -diam * 0.5, diam, diam);
+        ctx.restore();
+      }
+
+      if (config.topFadeEnd > 0) {
+        ctx.globalCompositeOperation = 'destination-out';
+        const topMask = ctx.createLinearGradient(0, h * config.topFadeStart, 0, h * config.topFadeEnd);
+        topMask.addColorStop(0, 'rgba(0,0,0,1)');
+        topMask.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = topMask;
+        ctx.fillRect(0, 0, w, h * config.topFadeEnd);
+      }
+      ctx.restore();
+    };
+
+    const tick = (now = performance.now()) => {
+      syncSize();
+      const w = canvas.width;
+      const h = canvas.height;
+      const dt = lastTick ? Math.min(0.045, Math.max(0.008, (now - lastTick) * 0.001)) : 0.0167;
+      lastTick = now;
+
+      const isBurning = now < burnUntil;
+      step(w, h, dt, now, isBurning);
+      draw(w, h);
+
+      if (isBurning || puffs.length > 0) {
+        animId = requestAnimationFrame(tick);
       } else {
-        const brush = haldiCloudBrushes[p.brushIdx % Math.max(1, haldiCloudBrushes.length)];
-        sCtx.save();
-        sCtx.globalAlpha = alpha;
-        sCtx.translate(px, py);
-        sCtx.rotate(p.rot);
-        // Slightly elongate rising smoke plume organically as it curls skyward
-        const dW = pr * 2.55;
-        const dH = pr * (2.25 + prog * 0.55);
-        if (brush) {
-          sCtx.drawImage(brush, -dW * 0.5, -dH * 0.5, dW, dH);
+        animId = null;
+        lastTick = 0;
+        emitAccum = 0;
+        ctx.clearRect(0, 0, w, h);
+      }
+    };
+
+    return (durationMs = config.durationMs) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      config.palettes.forEach(getSmokeSprites);
+      syncSize();
+      const w = canvas.width;
+      const h = canvas.height;
+      const now = performance.now();
+      const wasIdle = !animId;
+      burnUntil = now + durationMs;
+      lastTick = now;
+
+      if (wasIdle) {
+        emitAccum = 0;
+        for (let i = 0; i < config.prewarmSteps; i++) {
+          step(w, h, 0.022, now - (config.prewarmSteps - 1 - i) * 22, true);
         }
-        sCtx.restore();
       }
-    }
-
-    if (smokePuffs.length > 0 || now < haldiBurnUntil) {
-      smokeAnimId = requestAnimationFrame(renderHaldiSmoke);
-    } else {
-      smokeAnimId = null;
-      lastHaldiTick = 0;
-    }
+      draw(w, h);
+      if (!animId) animId = requestAnimationFrame(tick);
+    };
   }
 
-  function spawnHaldiFenceSmoke(durationMs = 5600) {
-    if (!sCtx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    syncSmokeCanvasSize();
-    const now = performance.now();
-    haldiBurnUntil = Math.max(haldiBurnUntil, now + durationMs);
-    emitHaldiCanisterStep(now, true);
-    renderHaldiSmoke(now);
-  }
+  // Panel 3 Haldi Smoke Plumes (two fence canisters shooting diagonally inward)
+  const spawnHaldiFenceSmoke = createSmokePlumeRunner(document.getElementById('p3-smoke-canvas'), {
+    palettes: ['haldi'],
+    rate: 105,
+    dragRate: 0.96,
+    turbScale: 1.0,
+    buoyancy: 0.034,
+    fanSpread: 0.032,
+    durationMs: 3600,
+    prewarmSteps: 10,
+    topFadeStart: 0.14,
+    topFadeEnd: 0.30,
+    buildPuff(w, h, simSec, pressure, serial) {
+      const isLeft = (serial & 1) === 0;
+      const isWispyOuter = (serial % 4) === 0;
+      const wobble = Math.sin(simSec * 6.4 + serial * 0.55) * 0.055 + Math.cos(simSec * 10.7 + (isLeft ? 0 : 2.3)) * 0.03;
+      const sx = isLeft ? w * (0.19 + (Math.random() - 0.5) * 0.05) : w * (0.81 + (Math.random() - 0.5) * 0.05);
+      const sy = isLeft ? h * (0.834 + (Math.random() - 0.5) * 0.018) : h * (0.822 + (Math.random() - 0.5) * 0.018);
+      const speedScale = (isWispyOuter ? 0.86 : (0.92 + Math.random() * 0.34)) * (0.76 + 0.24 * pressure);
+      const vxBase = w * (0.32 + Math.random() * 0.14) * speedScale;
+      return {
+        palette: 'haldi',
+        x: sx,
+        y: sy,
+        vx: isLeft ? vxBase : -vxBase,
+        vy: -h * (0.30 + Math.random() * 0.10 + wobble) * speedScale,
+        rad: w * (isWispyOuter ? (0.062 + Math.random() * 0.024) : (0.048 + Math.random() * 0.020)),
+        maxScale: isWispyOuter ? (2.8 + Math.random() * 0.9) : (2.3 + Math.random() * 0.9),
+        age: 0,
+        life: isWispyOuter ? (2.0 + Math.random() * 0.8) : (1.85 + Math.random() * 0.95) * (0.72 + 0.28 * pressure),
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.85,
+        flipX: Math.random() < 0.5 ? -1 : 1,
+        stretch: 1.08 + Math.random() * 0.18,
+        peakAlpha: isWispyOuter ? (0.28 + Math.random() * 0.14) : (0.52 + Math.random() * 0.20),
+        spriteIdx: Math.floor(Math.random() * 6)
+      };
+    }
+  });
 
-  // Auto-release a long welcoming Haldi smoke burn behind chairs/fences when Panel 3 enters view
-  const p3PanelForSmoke = document.querySelector('.panel-3');
-  if (p3PanelForSmoke && 'IntersectionObserver' in window) {
-    let p3AutoFired = false;
-    const p3SmokeObs = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && !p3AutoFired) {
-        p3AutoFired = true;
-        spawnHaldiFenceSmoke(3800);
-      }
-    }, { threshold: 0.35 });
-    p3SmokeObs.observe(p3PanelForSmoke);
+  // Panel 4 Wedding Mandap Structured Multi-Color Smoke Spray (5 symmetrical pastel fan jets behind the couple)
+  const MANDAP_FAN_RAYS = [
+    { angleDeg: -52, palette: 'lavender' },
+    { angleDeg: -26, palette: 'rose' },
+    { angleDeg: 0, palette: 'marigold' },
+    { angleDeg: 26, palette: 'coral' },
+    { angleDeg: 52, palette: 'aqua' }
+  ];
+  const spawnMandapColorSmoke = createSmokePlumeRunner(document.getElementById('p4-smoke-canvas'), {
+    palettes: ['lavender', 'rose', 'marigold', 'coral', 'aqua'],
+    rate: 145,
+    dragRate: 1.05,
+    turbScale: 0.36,
+    buoyancy: 0.022,
+    fanSpread: 0,
+    durationMs: 3400,
+    prewarmSteps: 8,
+    topFadeStart: 0.14,
+    topFadeEnd: 0.28,
+    buildPuff(w, h, simSec, pressure, serial) {
+      const ray = MANDAP_FAN_RAYS[serial % MANDAP_FAN_RAYS.length];
+      const ang = (ray.angleDeg * Math.PI / 180) + (Math.random() - 0.5) * 0.075 + Math.sin(simSec * 4.2 + serial * 0.2) * 0.025;
+      const speed = (0.43 + Math.random() * 0.10) * (0.76 + 0.24 * pressure);
+      const isMist = (serial % 6) === 0;
+      return {
+        palette: ray.palette,
+        x: w * (0.50 + Math.sin(ang) * 0.03 + (Math.random() - 0.5) * 0.022),
+        y: h * (0.805 + (Math.random() - 0.5) * 0.018),
+        vx: Math.sin(ang) * w * speed * 1.12,
+        vy: -Math.cos(ang) * h * speed * 0.90,
+        rad: w * (isMist ? (0.048 + Math.random() * 0.015) : (0.036 + Math.random() * 0.014)),
+        maxScale: isMist ? (2.55 + Math.random() * 0.5) : (2.15 + Math.random() * 0.5),
+        age: 0,
+        life: (1.9 + Math.random() * 0.65) * (0.74 + 0.26 * pressure),
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.52,
+        flipX: Math.random() < 0.5 ? -1 : 1,
+        stretch: 1.10 + Math.random() * 0.14,
+        peakAlpha: isMist ? (0.30 + Math.random() * 0.12) : (0.54 + Math.random() * 0.16),
+        spriteIdx: Math.floor(Math.random() * 6)
+      };
+    }
+  });
+
+  const panel4TapEl = document.querySelector('.panel-4');
+  if (panel4TapEl) {
+    panel4TapEl.addEventListener('click', () => {
+      const p4Pair = chromaLoopPairs.get('p4-couple-canvas');
+      if (p4Pair) p4Pair.ensurePlaying();
+      spawnMandapColorSmoke();
+    });
   }
 
   document.querySelectorAll('.p3-bowl-hotspot').forEach((bowlBtn) => {
@@ -2752,230 +2944,6 @@
     }
   }
 
-  // Photorealistic curved Bezier candle-style fire for Panel 4 standing brass lamps & step diyas + tap-to-grow cycle
-  function setupMandapLampFire() {
-    const lampCanvas = document.getElementById('p4-lamp-canvas');
-    const panel4 = document.querySelector('.panel-4');
-    const btnLeft = document.getElementById('p4-lamp-left');
-    const btnRight = document.getElementById('p4-lamp-right');
-    if (!lampCanvas || !panel4) return;
-    const ctx = lampCanvas.getContext('2d');
-    if (!ctx) return;
-
-    const FLAME_SPOTS = [
-      // Left big brass lamp (two wicks)
-      { xCqw: 22.89, yCqw: 160.85, baseW: 1.05, baseH: 3.15, phase: 0.4, lampSide: 'left' },
-      { xCqw: 28.00, yCqw: 161.05, baseW: 1.05, baseH: 3.15, phase: 2.1, lampSide: 'left' },
-      // Right big brass lamp (two wicks)
-      { xCqw: 72.22, yCqw: 161.05, baseW: 1.05, baseH: 3.15, phase: 1.3, lampSide: 'right' },
-      { xCqw: 77.22, yCqw: 161.05, baseW: 1.05, baseH: 3.15, phase: 3.8, lampSide: 'right' },
-      // 4 subtle step diyas
-      { xCqw: 34.22, yCqw: 152.10, baseW: 0.72, baseH: 2.05, phase: 0.9, lampSide: null },
-      { xCqw: 31.67, yCqw: 162.30, baseW: 0.72, baseH: 2.05, phase: 2.9, lampSide: null },
-      { xCqw: 65.56, yCqw: 152.20, baseW: 0.72, baseH: 2.05, phase: 1.7, lampSide: null },
-      { xCqw: 65.00, yCqw: 162.50, baseW: 0.72, baseH: 2.05, phase: 4.5, lampSide: null }
-    ];
-
-    const growUntil = { left: 0, right: 0 };
-    const embers = [];
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let inView = false;
-    let rafId = null;
-
-    function triggerLampCycle(side, normX, normY) {
-      const now = performance.now();
-      growUntil[side] = now + 1700;
-      const btn = side === 'left' ? btnLeft : btnRight;
-      if (btn) {
-        btn.classList.remove('is-flaring');
-        void btn.offsetWidth;
-        btn.classList.add('is-flaring');
-      }
-      if (!reducedMotion) {
-        for (let i = 0; i < 10; i++) {
-          embers.push({
-            xCqw: normX + (Math.random() - 0.5) * 4.5,
-            yCqw: normY - Math.random() * 1.4,
-            vx: (Math.random() - 0.5) * 0.045,
-            vy: -(0.065 + Math.random() * 0.08),
-            r: 0.16 + Math.random() * 0.18,
-            life: 48 + Math.floor(Math.random() * 24),
-            phase: Math.random() * 6.28
-          });
-        }
-      }
-      ensureLoop();
-    }
-
-    if (btnLeft) {
-      btnLeft.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerLampCycle('left', 25.4, 159.8);
-      });
-    }
-    if (btnRight) {
-      btnRight.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerLampCycle('right', 74.7, 160.0);
-      });
-    }
-
-    function drawOrganicCandleFlame(fx, fy, wPx, hPx, swayX, flickerScale, growBoost, nowSec, spotPhase) {
-      const h = hPx * flickerScale * growBoost;
-      const w = wPx * (0.94 + 0.08 * flickerScale) * (1 + (growBoost - 1) * 0.55);
-      const tipX = fx + swayX * h * 0.16;
-      const tipY = fy - h;
-
-      // 1. Warm diffuse candle halo bathing lamp rim in golden light
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const haloR = h * (2.5 + (growBoost - 1) * 2.1);
-      const halo = ctx.createRadialGradient(fx, fy - h * 0.42, 0, fx, fy - h * 0.42, haloR);
-      halo.addColorStop(0, `rgba(255, 224, 132, ${(0.24 + (growBoost - 1) * 0.25).toFixed(3)})`);
-      halo.addColorStop(0.45, `rgba(255, 148, 36, ${(0.12 + (growBoost - 1) * 0.15).toFixed(3)})`);
-      halo.addColorStop(1, 'rgba(255, 100, 12, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(fx, fy - h * 0.42, haloR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Sculpted outer saffron-amber S-curved Bezier teardrop flame
-      const fGrad = ctx.createLinearGradient(fx, fy, tipX, tipY);
-      fGrad.addColorStop(0, 'rgba(255, 126, 20, 0.72)');
-      fGrad.addColorStop(0.38, 'rgba(255, 198, 52, 0.92)');
-      fGrad.addColorStop(0.85, 'rgba(255, 145, 26, 0.85)');
-      fGrad.addColorStop(1, 'rgba(255, 92, 10, 0)');
-
-      const bulgeY = fy - h * 0.34;
-      const neckY = fy - h * 0.74;
-      const wave2 = Math.sin(nowSec * 9.5 + spotPhase * 1.9) * w * 0.12;
-
-      ctx.beginPath();
-      ctx.moveTo(fx, fy + h * 0.05);
-      ctx.bezierCurveTo(fx - w * 1.05, bulgeY, fx - w * 0.52 + wave2, neckY, tipX, tipY);
-      ctx.bezierCurveTo(fx + w * 0.58 + wave2, neckY, fx + w * 1.05, bulgeY, fx, fy + h * 0.05);
-      ctx.closePath();
-      ctx.fillStyle = fGrad;
-      ctx.fill();
-
-      // 3. Incandescent bright white-gold inner core teardrop
-      const coreH = h * 0.62;
-      const coreW = w * 0.46;
-      const coreTipX = fx + swayX * h * 0.07;
-      const cGrad = ctx.createLinearGradient(fx, fy - h * 0.05, coreTipX, fy - coreH);
-      cGrad.addColorStop(0, 'rgba(255, 255, 245, 0.95)');
-      cGrad.addColorStop(0.6, 'rgba(255, 244, 178, 0.92)');
-      cGrad.addColorStop(1, 'rgba(255, 206, 84, 0)');
-
-      ctx.beginPath();
-      ctx.moveTo(fx, fy - h * 0.04);
-      ctx.bezierCurveTo(fx - coreW * 1.15, fy - h * 0.25, fx - coreW * 0.35, fy - h * 0.5, coreTipX, fy - coreH);
-      ctx.bezierCurveTo(fx + coreW * 0.35, fy - h * 0.5, fx + coreW * 1.15, fy - h * 0.25, fx, fy - h * 0.04);
-      ctx.closePath();
-      ctx.fillStyle = cGrad;
-      ctx.fill();
-
-      // 4. Subtle dark sapphire-violet real candle wick cup at base
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = 'rgba(42, 68, 128, 0.42)';
-      ctx.beginPath();
-      ctx.ellipse(fx, fy - h * 0.04, w * 0.48, h * 0.09, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function syncSize() {
-      const r = panel4.getBoundingClientRect();
-      if (!r.width || !r.height) return null;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const tw = Math.round(r.width * dpr);
-      const th = Math.round(r.height * dpr);
-      if (lampCanvas.width !== tw || lampCanvas.height !== th) {
-        lampCanvas.width = tw;
-        lampCanvas.height = th;
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return r.width / 100; // 1cqw in CSS px
-    }
-
-    function render(now) {
-      rafId = null;
-      const cqw = syncSize();
-      if (!cqw) return;
-      ctx.clearRect(0, 0, lampCanvas.width, lampCanvas.height);
-
-      const t = now * 0.001;
-      for (const spot of FLAME_SPOTS) {
-        let boost = 1;
-        if (spot.lampSide && now < growUntil[spot.lampSide]) {
-          const p = 1 - Math.max(0, (growUntil[spot.lampSide] - now) / 1700);
-          // Smooth realistic single cycle swell up to 1.44x and back to 1.0x
-          boost = 1 + 0.44 * Math.sin(Math.pow(p, 0.68) * Math.PI);
-        }
-        const n1 = Math.sin(t * 7.2 + spot.phase);
-        const n2 = Math.sin(t * 13.7 + spot.phase * 1.7);
-        const n3 = Math.cos(t * 4.3 + spot.phase * 0.6);
-        const swayX = (n1 * 0.5 + n2 * 0.25 + n3 * 0.25) * 0.85;
-        const flicker = 1 + (n1 * 0.06 + n2 * 0.045);
-
-        drawOrganicCandleFlame(
-          spot.xCqw * cqw,
-          spot.yCqw * cqw,
-          spot.baseW * cqw,
-          spot.baseH * cqw,
-          swayX,
-          flicker,
-          boost,
-          t,
-          spot.phase
-        );
-      }
-
-      // Draw gentle rising candle embers from tapped lamps
-      for (let i = embers.length - 1; i >= 0; i--) {
-        const em = embers[i];
-        em.life -= 1;
-        if (em.life <= 0) { embers.splice(i, 1); continue; }
-        em.phase += 0.16;
-        em.xCqw += em.vx + Math.sin(em.phase) * 0.025;
-        em.yCqw += em.vy;
-        const a = Math.min(1, em.life / 18) * 0.9;
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = a;
-        ctx.fillStyle = '#ffe588';
-        ctx.beginPath();
-        ctx.arc(em.xCqw * cqw, em.yCqw * cqw, em.r * cqw, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (inView && !reducedMotion) rafId = requestAnimationFrame(render);
-    }
-
-    function ensureLoop() {
-      if (rafId || (!inView && embers.length === 0)) return;
-      rafId = requestAnimationFrame(render);
-    }
-
-    if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          inView = Boolean(entries[0] && entries[0].isIntersecting);
-          if (inView) ensureLoop();
-          else if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        },
-        { rootMargin: '160px 0px' }
-      );
-      obs.observe(panel4);
-    } else {
-      inView = true;
-      ensureLoop();
-    }
-  }
-  setupMandapLampFire();
-
   // Disable browser touch/pointer blue focus glow everywhere; enable gold focus indicator only on real keyboard Tab navigation
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') document.documentElement.classList.add('kbd-nav');
@@ -2999,7 +2967,7 @@
       particles.push({
         type: 'petal',
         x: Math.random(),
-        y: Math.random() * 0.65,
+        y: Math.random() * 0.54,
         vx: (Math.random() - 0.5) * 0.0005,
         vy: 0.00055 + Math.random() * 0.00075,
         size: 3.6 + Math.random() * 3.8,
@@ -3013,17 +2981,17 @@
       particles.push({
         type: 'mote',
         x: i < 4 ? (i % 2 === 0 ? 0.08 + Math.random() * 0.14 : 0.78 + Math.random() * 0.14) : Math.random(),
-        y: i < 4 ? 0.03 + Math.random() * 0.14 : 0.10 + Math.random() * 0.62,
+        y: i < 4 ? 0.03 + Math.random() * 0.14 : 0.08 + Math.random() * 0.46,
         vy: -(0.00018 + Math.random() * 0.00028),
         size: 1.8 + Math.random() * 2.4,
         phase: Math.random() * Math.PI * 2
       });
     }
-    // 3 distant egrets/birds soaring gently over the sunlit Mandalay hills above the Countdown river
+    // 3 distant egrets/birds soaring gently over the sunlit Mandalay hills cleanly below Countdown cards
     const birds = [
-      { x: 0.18, y: 0.76, speed: 0.00022, flapOff: 0.0, scale: 0.9 },
-      { x: 0.23, y: 0.75, speed: 0.00022, flapOff: 1.4, scale: 0.75 },
-      { x: 0.72, y: 0.78, speed: -0.00018, flapOff: 2.6, scale: 0.85 }
+      { x: 0.18, y: 0.79, speed: 0.00022, flapOff: 0.0, scale: 0.9 },
+      { x: 0.23, y: 0.785, speed: 0.00022, flapOff: 1.4, scale: 0.75 },
+      { x: 0.72, y: 0.805, speed: -0.00018, flapOff: 2.6, scale: 0.85 }
     ];
     // Gold pagoda sunbeam coordinates atop the Mandalay hills on page-7-bg
     const PAGODA_GLINTS = [
@@ -3050,11 +3018,6 @@
       }
     };
 
-    window.pulseCountdownSparks = () => {
-      if (!inView) return;
-      spawnBurst(0.75, 0.685, 5);
-    };
-
     document.querySelectorAll('.gallery-item').forEach((item) => {
       item.addEventListener('click', () => {
         const r = item.getBoundingClientRect();
@@ -3064,17 +3027,6 @@
         }
       });
     });
-
-    if (cdRow) {
-      cdRow.addEventListener('click', (e) => {
-        e.stopPropagation();
-        cdRow.classList.remove('is-celebrating');
-        void cdRow.offsetWidth;
-        cdRow.classList.add('is-celebrating');
-        spawnBurst(0.5, 0.685, 18);
-        setTimeout(() => cdRow.classList.remove('is-celebrating'), 760);
-      });
-    }
 
     let inView = false;
     let rafId = null;
@@ -3163,13 +3115,13 @@
         ctx.restore();
       });
 
-      // 4. Floating Lotus Petals & Golden Dust Bokeh across Photo Gallery & Countdown
+      // 4. Floating Lotus Petals & Golden Dust Bokeh across Photo Gallery (cleanly above Countdown clock)
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.phase += 0.032;
         if (p.type === 'mote') {
           p.y += p.vy;
-          if (p.y < 0.02) p.y = 0.72;
+          if (p.y < 0.02) p.y = 0.54;
           const pulse = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase * 1.6));
           const px = (p.x + Math.sin(p.phase * 0.7) * 0.012) * w;
           const py = p.y * h;
@@ -3188,7 +3140,7 @@
           p.x += p.vx + Math.sin(p.phase) * 0.00045;
           p.y += p.vy;
           p.rot += p.vRot;
-          if (p.y > 0.74) {
+          if (p.y > 0.56) {
             p.y = 0.02;
             p.x = 0.06 + Math.random() * 0.88;
           }
@@ -3274,7 +3226,7 @@
 
   // ==================== SCROLL REVEAL CHOREOGRAPHY ====================
   const revealTargets = [
-    ...document.querySelectorAll('.invite-panel, .p6-countdown-bridge, .p7-header, #countdown-row')
+    ...document.querySelectorAll('.invite-panel, .p6-countdown-bridge')
   ];
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && revealTargets.length) {
     document.documentElement.classList.add('has-scroll-reveal');

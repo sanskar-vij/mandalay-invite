@@ -596,19 +596,18 @@ button {
 
 .p3-fg-fences {
   z-index: 5;
-  clip-path: polygon(0% 81.8%,
-      9% 81.8%,
-      13% 82.2%,
-      17.5% 82.8%,
-      23% 83.2%,
-      31% 79.6%,
-      44% 82.2%,
-      48.5% 81.8%,
-      57% 81.8%,
-      66% 81.4%,
-      78% 81.2%,
-      88% 79.2%,
-      100% 77.8%,
+  clip-path: polygon(0% 80.5%,
+      9% 80.5%,
+      15% 80.8%,
+      23% 81.0%,
+      31% 79.2%,
+      44% 81.0%,
+      48.5% 81.2%,
+      57% 81.2%,
+      66% 80.6%,
+      78% 80.2%,
+      88% 78.6%,
+      100% 77.2%,
       100% 100%,
       0% 100%);
 }
@@ -659,7 +658,8 @@ button {
   padding-bottom: 0.6cqw;
 }
 
-.p3-bowl-hint {
+.p3-bowl-hint,
+.p4-smoke-hint {
   pointer-events: none;
   padding: 0.45cqw 1.7cqw;
   border-radius: 999px;
@@ -931,49 +931,6 @@ button {
   }
 }
 
-/* Refined serene Mandap couple resting in original Mandap position (non-animated) */
-.p4-couple {
-  position: absolute;
-  left: 39.4cqw;
-  top: 123.222cqw;
-  width: 24.6cqw;
-  height: 32.222cqw;
-  z-index: 22;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Realistic Bezier lamp flames & ambient sparks on Panel 4 canvas */
-.p4-lamp-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 30;
-  pointer-events: none;
-}
-
-.p4-lamp-hotspot {
-  position: absolute;
-  top: 154.5cqw;
-  width: 12cqw;
-  height: 21cqw;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  z-index: 32;
-  cursor: pointer;
-}
-
-.p4-lamp-left {
-  left: 19.5cqw;
-}
-
-.p4-lamp-right {
-  left: 68.8cqw;
-}
-
 .p4-flower-canvas {
   position: absolute;
   top: 2cqw;
@@ -984,6 +941,45 @@ button {
   height: calc(100% - 4.2cqw);
   z-index: 28;
   pointer-events: none;
+}
+
+.p4-smoke-canvas {
+  position: absolute;
+  top: 2cqw;
+  bottom: 2.2cqw;
+  left: 2.65cqw;
+  right: 2.65cqw;
+  width: calc(100% - 5.3cqw);
+  height: calc(100% - 4.2cqw);
+  z-index: 19;
+  pointer-events: none;
+}
+
+.p4-smoke-hotspot {
+  position: absolute;
+  bottom: 2.5cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6cqw 1cqw;
+  border: 0;
+  background: transparent;
+  z-index: 35;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p4-couple-canvas {
+  position: absolute;
+  top: 121.0cqw;
+  left: 38.0cqw;
+  width: 24.6cqw;
+  height: auto;
+  aspect-ratio: 640 / 866;
+  z-index: 22;
+  pointer-events: none;
+  filter: drop-shadow(0 0.5cqw 0.45cqw rgba(92, 54, 30, 0.18));
 }
 
 @keyframes p4BoatDrift {
@@ -1563,12 +1559,6 @@ button {
   align-items: center;
   justify-content: center;
   padding-top: 0.5cqw;
-  perspective: 260px;
-  transition: transform 0.18s ease;
-}
-
-.countdown-row:hover .countdown-card {
-  transform: translateY(-1px);
 }
 
 .countdown-card-bg {
@@ -1578,34 +1568,6 @@ button {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  will-change: transform, filter;
-  animation: cdCardBreathe 3.8s ease-in-out infinite alternate;
-}
-
-.countdown-card:nth-child(2) .countdown-card-bg { animation-delay: -0.9s; }
-.countdown-card:nth-child(3) .countdown-card-bg { animation-delay: -1.8s; }
-.countdown-card:nth-child(4) .countdown-card-bg { animation-delay: -2.7s; }
-
-@keyframes cdCardBreathe {
-  0% {
-    transform: translate3d(0, 0.2cqw, 0) scale(1);
-    filter: drop-shadow(0 0.2cqw 0.45cqw rgba(168, 128, 52, 0.12));
-  }
-
-  100% {
-    transform: translate3d(0, -0.45cqw, 0) scale(1.022);
-    filter: drop-shadow(0 0.5cqw 0.95cqw rgba(188, 146, 62, 0.34));
-  }
-}
-
-.countdown-row.is-celebrating .countdown-card-bg {
-  animation: cdCardCelebrate 0.72s cubic-bezier(0.22, 1.35, 0.4, 1);
-}
-
-@keyframes cdCardCelebrate {
-  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(212, 162, 62, 0)); }
-  45% { transform: translateY(-0.9cqw) scale(1.07); filter: drop-shadow(0 0.6cqw 1.4cqw rgba(224, 174, 68, 0.55)); }
-  100% { transform: scale(1); filter: drop-shadow(0 0.2cqw 0.45cqw rgba(168, 128, 52, 0.14)); }
 }
 
 .countdown-num {
@@ -2037,7 +1999,6 @@ button {
   .p7-boat,
   .gallery-photo-img,
   .gallery-gold-frame,
-  .countdown-card-bg,
   .lotus-divider-img {
     animation: none !important;
   }
@@ -2204,23 +2165,6 @@ button {
       rgba(255, 224, 150, 0.38) 0%,
       rgba(255, 198, 108, 0.14) 44%,
       rgba(255, 180, 80, 0) 72%);
-}
-
-.p4-diya-glow--left {
-  bottom: 7.5cqw;
-  left: 22.2cqw;
-  width: 10cqw;
-  height: 10cqw;
-  animation-duration: 2.6s;
-}
-
-.p4-diya-glow--right {
-  bottom: 7.5cqw;
-  right: 21cqw;
-  width: 10cqw;
-  height: 10cqw;
-  animation-delay: -1.1s;
-  animation-duration: 2.9s;
 }
 
 @keyframes lanternBreath {
@@ -2628,9 +2572,7 @@ button {
 .has-scroll-reveal .panel-5 .p5-footer-note,
 .has-scroll-reveal .panel-6 .p6-header>*,
 .has-scroll-reveal .panel-6 .gallery-item,
-.has-scroll-reveal .p6-countdown-bridge,
-.has-scroll-reveal .p7-header>*,
-.has-scroll-reveal .countdown-row .countdown-card {
+.has-scroll-reveal .p6-countdown-bridge {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2642,9 +2584,7 @@ button {
 .has-scroll-reveal .invite-panel.is-inview .p5-footer-note,
 .has-scroll-reveal .invite-panel.is-inview .p6-header>*,
 .has-scroll-reveal .invite-panel.is-inview .gallery-item,
-.has-scroll-reveal .p6-countdown-bridge.is-inview,
-.has-scroll-reveal .p7-header.is-inview>*,
-.has-scroll-reveal .countdown-row.is-inview .countdown-card {
+.has-scroll-reveal .p6-countdown-bridge.is-inview {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
@@ -2671,45 +2611,4 @@ button {
 
 .has-scroll-reveal .panel-5 .p5-footer-note {
   transition-delay: 290ms;
-}
-
-.has-scroll-reveal .countdown-row .countdown-card:nth-child(1) {
-  transition-delay: 110ms;
-}
-
-.has-scroll-reveal .countdown-row .countdown-card:nth-child(2) {
-  transition-delay: 170ms;
-}
-
-.has-scroll-reveal .countdown-row .countdown-card:nth-child(3) {
-  transition-delay: 230ms;
-}
-
-.has-scroll-reveal .countdown-row .countdown-card:nth-child(4) {
-  transition-delay: 290ms;
-}
-
-.countdown-num.is-ticking {
-  animation: cdDigitTick 0.44s cubic-bezier(0.22, 1.28, 0.42, 1);
-  transform-origin: center center;
-}
-
-@keyframes cdDigitTick {
-  0% {
-    transform: rotateX(-52deg) translateY(-2px) scale(1.06);
-    opacity: 0.55;
-    color: #9b6a24;
-  }
-
-  60% {
-    transform: rotateX(10deg) translateY(0) scale(1.02);
-    opacity: 1;
-    color: #8b3328;
-  }
-
-  100% {
-    transform: rotateX(0deg) translateY(0) scale(1);
-    opacity: 1;
-    color: var(--maroon-deep);
-  }
 }

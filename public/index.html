@@ -175,22 +175,23 @@
           <span class="water-shimmer water-shimmer--1"></span>
           <span class="water-shimmer water-shimmer--2"></span>
         </div>
-        <span class="lantern-glow p4-diya-glow--left"></span>
-        <span class="lantern-glow p4-diya-glow--right"></span>
       </div>
       <div class="p4-boat-wrap" aria-hidden="true">
         <span class="p4-boat-wake"></span>
         <img class="p4-boat" src="./assets_clean/wooden-boat.webp" loading="lazy" decoding="async"
           alt="Traditional wooden boat sailing on Mandalay river" />
       </div>
-      <img class="p4-couple" src="./assets_clean/p4-couple.webp" loading="lazy" decoding="async"
-        alt="Bride and groom standing together under the Mandap" />
+      <canvas class="p4-smoke-canvas" id="p4-smoke-canvas" aria-hidden="true"></canvas>
+      <video class="chroma-source-video p4-couple-video" src="./assets_clean/p4-couple.webm" autoplay loop muted
+        playsinline preload="metadata" data-chroma-canvas="p4-couple-canvas" data-chroma-mode="blue"
+        data-chroma-cut="none" data-chroma-xfade="0.45" aria-hidden="true"></video>
+      <canvas class="p4-couple-canvas" id="p4-couple-canvas"
+        aria-label="Animated bride and groom exchanging floral garlands under the wedding mandap"></canvas>
       <canvas class="p4-flower-canvas" id="p4-flower-canvas" aria-hidden="true"></canvas>
-      <canvas class="p4-lamp-canvas" id="p4-lamp-canvas" aria-hidden="true"></canvas>
-      <button type="button" class="p4-lamp-hotspot p4-lamp-left" id="p4-lamp-left"
-        aria-label="Tap left brass standing lamp to grow candle flame"></button>
-      <button type="button" class="p4-lamp-hotspot p4-lamp-right" id="p4-lamp-right"
-        aria-label="Tap right brass standing lamp to grow candle flame"></button>
+      <button type="button" class="p4-smoke-hotspot" id="p4-smoke-btn"
+        aria-label="Tap to release colorful celebratory smoke behind the couple">
+        <span class="p4-smoke-hint" aria-hidden="true">Tap for colors</span>
+      </button>
     </section>
 
     <!-- ==================== PANEL 5: WEDDING GAMES ==================== -->
